@@ -1,0 +1,602 @@
+{
+  "schema_version": "cell.v1",
+  "_readme": [
+    "Cell binding for frontier_disassembly.capture / .probe. Every value marked UNBOUND must be bound by the operator before --live is accepted; --sim also refuses an unbound cell.",
+    "The robot and camera nodes are the ACTIVE producer under collection-runtime: launch_robot.py --robot-port 6000 --obs-port 6002; launch_cameras.py --wrist-port 5000 --base-port 5001.",
+    "HOME from the active producer configs/home_position.json (identical to SEA-VLA). The canonical joystick implementation and maps are the active producer's own (see the `joystick` block); SEA-VLA's robot_node/camera_node wire methods are identical to the active producer's.",
+    "tcp_transform: EITHER paste the accepted repaired flange-to-TCP transform values, OR run `python -m frontier_disassembly.capture bind-tcp ... --out configs/tcp_transform.json` and set tcp_transform.path. No default, no identity fallback.",
+    "Legacy v1 goal-frame `region` values are provisional isotropic placeholders. Axis maps, crop windows, pre-contact gripper states, workspace bounds, board/instance ids and reference paths are physical facts the operator binds.",
+    "v2: source_config_id names the source-board PLACEMENT (one cell copy per config). anchor_return_tolerance is an ENGINEERING return-consistency tolerance for the continuous A session (not a task tolerance); A trials are refused until it is bound. anchor_reset_route + per-component path_constraints.escape_direction bound the custom-anchor return route; unbound = trials from custom anchors are refused while the arm is still at the anchor (no HOME substitution).",
+    "v2 path_constraints: every frame/axis/number is UNBOUND until physically confirmed. Region error axes, approach_direction, escape_direction and low_zone.height_axis are SEPARATE bindings, each {frame: base|goal, token: +x..-z}. low_zone free half-widths are motion-free corridor estimates, NOT readiness tolerances; the CPU-fan x ~ +-5 mm is a task tolerance along ROBOT-BASE X, not a corridor width.",
+    "v2 base frame: x/y/z are robot-BASE EEF translation axes (accepted TCP convention), never tool/G-local and never rotated with G. components.<c>.base_region carries the v2 readiness tolerances on BASE axes (only CPU-fan x = 5.0 mm is given; every other tau, the rotation tolerance, direction dead band, low-zone height, free half-widths, approach/escape directions and transfer_clearance_m are UNBOUND: unbound axes are masked in scoring, never defaulted). base_region.floor_margin_m carries the existing independent base-z floor (provisional, unchanged from the v1 region). Legacy `axis_map`/`region` remain optional goal-frame fields for v1 data."
+  ],
+  "cell_id": "ur5e_cell_main",
+  "board_id": "UNBOUND",
+  "source_config_id": "UNBOUND",
+  "anchor_return_tolerance": {
+    "joint_max_abs_rad": "UNBOUND",
+    "_note": "engineering return-consistency check after every reset/start, HOME included; not a task tolerance; no authenticated existing value was found"
+  },
+  "anchor_reset_route": {
+    "escape_clearance_m": "UNBOUND",
+    "safe_transit_z_m": "UNBOUND",
+    "status": "operator-bound bounded route; first use per anchor is commissioned leg-by-leg with typed GO in live mode; not a collision certificate"
+  },
+  "donor_root": "collection-runtime",
+  "robot": {
+    "host": "127.0.0.1",
+    "port": 6000,
+    "obs_port": 6002
+  },
+  "cameras": {
+    "wrist": {
+      "host": "127.0.0.1",
+      "port": 5000
+    },
+    "base": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
+    "native": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "home": {
+    "source": "collection-runtime/configs/home_position.json == SEA-VLA/configs/home_position.json (re-copy if either changes)",
+    "joints_rad": [
+      -1.6216805616961878,
+      -1.799464841882223,
+      -1.1951805353164673,
+      -1.7182165584959925,
+      1.5696913003921509,
+      3.0913891792297363
+    ],
+    "gripper_pos": 3
+  },
+  "tcp_transform": {
+    "path": "UNBOUND",
+    "transform_id": "UNBOUND",
+    "translation_m": "UNBOUND",
+    "rotvec_rad": "UNBOUND",
+    "source": "set `path` to a bind-tcp output file, or paste the accepted repaired transform id/values; recorded in every reference and record, never refit"
+  },
+  "workspace_bounds": {
+    "low": "UNBOUND",
+    "high": "UNBOUND"
+  },
+  "motion": {
+    "linear_speed": 0.05,
+    "linear_accel": 0.2,
+    "joint_speed": 0.5,
+    "joint_accel": 0.3,
+    "primitive_timeout_s": 20.0,
+    "stale_max_age_s": 0.5,
+    "fresh_obs_max_wait_s": 0.5,
+    "settle": {
+      "dq_threshold_rad": 0.002,
+      "window_samples": 3,
+      "min_duration_s": 0.1,
+      "timeout_s": 3.0,
+      "poll_s": 0.05
+    }
+  },
+  "joystick": {
+    "donor_root": "collection-runtime",
+    "default_button_map": "collection-runtime/configs/button_mapping.json",
+    "correction_button_map": "collection-runtime/configs/button_mapping_collection_correction.json",
+    "_note": "v2 canonical: the active producer's own JoystickAgent and its present maps (correction map: no skills/zones, R34 = finish_recording). Same `src` root as the robot/camera clients, so no package shadowing; the loader refuses a `src` resolved from any other root and records module/map paths + SHA-256 in every receipt. Live joystick behaviour is still an attended check."
+  },
+  "components": {
+    "cpu_fan": {
+      "target_instance_id": "UNBOUND",
+      "reference_path": "UNBOUND",
+      "axis_map": {
+        "long": "UNBOUND",
+        "short": "UNBOUND",
+        "approach_away": "UNBOUND"
+      },
+      "region": {
+        "shape": "strip",
+        "tau_long_mm": 10.0,
+        "tau_short_mm": 10.0,
+        "tau_approach_mm": 10.0,
+        "tau_rot_rad": 0.35,
+        "floor_margin_m": 0.005,
+        "values_status": "provisional_isotropic_placeholder"
+      },
+      "crop": {
+        "center_px": "UNBOUND",
+        "side_px": "UNBOUND"
+      },
+      "gripper": {
+        "capture_raw": "UNBOUND",
+        "speed": 255
+      },
+      "path_constraints": {
+        "operator_statement": "target is one screw ON TOP, not the fan body. The y direction aligns with the gap through which the gripper travels, so y tolerance should be larger. In x, tolerance is approximately 5 mm on either side. Descending to final target height too early can let a gripper side hit the screw. A low/misaligned approach may require lifting before aligning and descending.",
+        "operator_axis_words": {
+          "x": {
+            "frame": "base",
+            "token": "+x"
+          },
+          "y": {
+            "frame": "base",
+            "token": "+y"
+          },
+          "z": {
+            "frame": "base",
+            "token": "+z"
+          },
+          "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+        },
+        "operator_qualitative_anisotropy_base": {
+          "wider_than_x": "y"
+        },
+        "approach_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "actual approach direction toward contact; per-component, not supplied (frame clarification is not a route)"
+        },
+        "escape_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "escape/backoff direction or multileg sequence; per-component, not supplied"
+        },
+        "low_zone": {
+          "height_axis": {
+            "frame": "base",
+            "token": "+z",
+            "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+          },
+          "height_mm": "UNBOUND",
+          "lateral_limits": [
+            {
+              "frame": "base",
+              "token": "+x",
+              "free_halfwidth_mm": "UNBOUND"
+            },
+            {
+              "frame": "base",
+              "token": "+y",
+              "free_halfwidth_mm": "UNBOUND"
+            }
+          ],
+          "_note": "below height_mm (base +Z above G), a base X/Y offset beyond free_halfwidth_mm is an endpoint interference risk; free widths are motion-corridor estimates, NOT task tolerances"
+        },
+        "intent": [
+          "raise_base_+z_if_low_and_outside_corridor",
+          "align_base_xy_at_safe_height",
+          "descend_inside_corridor"
+        ],
+        "numeric_profile_enabled": false,
+        "status": "frame_bound_by_operator__numbers_and_routes_unbound",
+        "transfer_clearance_m": "UNBOUND",
+        "transfer_clearance_note": "lift height of the automatic lift-lateral-descend primitive along escape_direction; not supplied, no default"
+      },
+      "base_region": {
+        "frame": "robot_base",
+        "shape": "box",
+        "tau_mm": {
+          "x": 5.0,
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "tau_rot_rad": "UNBOUND",
+        "source": "CPU-fan ~ +-5 mm along base X (approximate task tolerance); y wider but unquantified; z unquantified",
+        "_note": "v2 anisotropic readiness scoring on BASE-frame error (never rotated by G or tool orientation). Unbound axes are masked, not defaulted. Distinct from the independent base-z floor and from motion corridors.",
+        "floor_margin_m": 0.005,
+        "floor_margin_source": "existing independent base-z label floor carried over unchanged from the v1 region (provisional); kept separate from the base axis tolerances and from any corridor",
+        "direction_deadband_m": "UNBOUND"
+      }
+    },
+    "ram": {
+      "target_instance_id": "UNBOUND",
+      "reference_path": "UNBOUND",
+      "axis_map": {
+        "long": "UNBOUND",
+        "short": "UNBOUND",
+        "approach_away": "UNBOUND"
+      },
+      "region": {
+        "shape": "strip",
+        "tau_long_mm": 10.0,
+        "tau_short_mm": 10.0,
+        "tau_approach_mm": 10.0,
+        "tau_rot_rad": 0.35,
+        "floor_margin_m": 0.005,
+        "values_status": "provisional_isotropic_placeholder"
+      },
+      "crop": {
+        "center_px": "UNBOUND",
+        "side_px": "UNBOUND"
+      },
+      "gripper": {
+        "capture_raw": "UNBOUND",
+        "speed": 255
+      },
+      "path_constraints": {
+        "operator_statement": "elongated strip with height; analogous early-descent/side-interference issue.",
+        "operator_axis_words": {
+          "x": {
+            "frame": "base",
+            "token": "+x"
+          },
+          "y": {
+            "frame": "base",
+            "token": "+y"
+          },
+          "z": {
+            "frame": "base",
+            "token": "+z"
+          },
+          "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+        },
+        "operator_qualitative_anisotropy_base": {},
+        "approach_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "actual approach direction toward contact; per-component, not supplied (frame clarification is not a route)"
+        },
+        "escape_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "escape/backoff direction or multileg sequence; per-component, not supplied"
+        },
+        "low_zone": {
+          "height_axis": {
+            "frame": "base",
+            "token": "+z",
+            "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+          },
+          "height_mm": "UNBOUND",
+          "lateral_limits": [
+            {
+              "frame": "base",
+              "token": "+x",
+              "free_halfwidth_mm": "UNBOUND"
+            },
+            {
+              "frame": "base",
+              "token": "+y",
+              "free_halfwidth_mm": "UNBOUND"
+            }
+          ],
+          "_note": "below height_mm (base +Z above G), a base X/Y offset beyond free_halfwidth_mm is an endpoint interference risk; free widths are motion-corridor estimates, NOT task tolerances"
+        },
+        "intent": [
+          "raise_base_+z_if_low_and_outside_corridor",
+          "align_base_xy_at_safe_height",
+          "descend_inside_corridor"
+        ],
+        "numeric_profile_enabled": false,
+        "status": "frame_bound_by_operator__numbers_and_routes_unbound",
+        "transfer_clearance_m": "UNBOUND",
+        "transfer_clearance_note": "lift height of the automatic lift-lateral-descend primitive along escape_direction; not supplied, no default"
+      },
+      "base_region": {
+        "frame": "robot_base",
+        "shape": "box",
+        "tau_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "tau_rot_rad": "UNBOUND",
+        "source": "no numeric tolerance given for this component",
+        "_note": "v2 anisotropic readiness scoring on BASE-frame error (never rotated by G or tool orientation). Unbound axes are masked, not defaulted. Distinct from the independent base-z floor and from motion corridors.",
+        "floor_margin_m": 0.005,
+        "floor_margin_source": "existing independent base-z label floor carried over unchanged from the v1 region (provisional); kept separate from the base axis tolerances and from any corridor",
+        "direction_deadband_m": "UNBOUND"
+      }
+    },
+    "connector": {
+      "target_instance_id": "UNBOUND",
+      "reference_path": "UNBOUND",
+      "axis_map": {
+        "long": "UNBOUND",
+        "short": "UNBOUND",
+        "approach_away": "UNBOUND"
+      },
+      "region": {
+        "shape": "strip",
+        "tau_long_mm": 10.0,
+        "tau_short_mm": 10.0,
+        "tau_approach_mm": 10.0,
+        "tau_rot_rad": 0.35,
+        "floor_margin_m": 0.005,
+        "values_status": "provisional_isotropic_placeholder"
+      },
+      "crop": {
+        "center_px": "UNBOUND",
+        "side_px": "UNBOUND"
+      },
+      "gripper": {
+        "capture_raw": "UNBOUND",
+        "speed": 255
+      },
+      "path_constraints": {
+        "operator_statement": "analogous to the CPU-fan approach constraint.",
+        "operator_axis_words": {
+          "x": {
+            "frame": "base",
+            "token": "+x"
+          },
+          "y": {
+            "frame": "base",
+            "token": "+y"
+          },
+          "z": {
+            "frame": "base",
+            "token": "+z"
+          },
+          "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+        },
+        "operator_qualitative_anisotropy_base": {},
+        "approach_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "actual approach direction toward contact; per-component, not supplied (frame clarification is not a route)"
+        },
+        "escape_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "escape/backoff direction or multileg sequence; per-component, not supplied"
+        },
+        "low_zone": {
+          "height_axis": {
+            "frame": "base",
+            "token": "+z",
+            "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+          },
+          "height_mm": "UNBOUND",
+          "lateral_limits": [
+            {
+              "frame": "base",
+              "token": "+x",
+              "free_halfwidth_mm": "UNBOUND"
+            },
+            {
+              "frame": "base",
+              "token": "+y",
+              "free_halfwidth_mm": "UNBOUND"
+            }
+          ],
+          "_note": "below height_mm (base +Z above G), a base X/Y offset beyond free_halfwidth_mm is an endpoint interference risk; free widths are motion-corridor estimates, NOT task tolerances"
+        },
+        "intent": [
+          "raise_base_+z_if_low_and_outside_corridor",
+          "align_base_xy_at_safe_height",
+          "descend_inside_corridor"
+        ],
+        "numeric_profile_enabled": false,
+        "status": "frame_bound_by_operator__numbers_and_routes_unbound",
+        "transfer_clearance_m": "UNBOUND",
+        "transfer_clearance_note": "lift height of the automatic lift-lateral-descend primitive along escape_direction; not supplied, no default"
+      },
+      "base_region": {
+        "frame": "robot_base",
+        "shape": "box",
+        "tau_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "tau_rot_rad": "UNBOUND",
+        "source": "no numeric tolerance given for this component",
+        "_note": "v2 anisotropic readiness scoring on BASE-frame error (never rotated by G or tool orientation). Unbound axes are masked, not defaulted. Distinct from the independent base-z floor and from motion corridors.",
+        "floor_margin_m": 0.005,
+        "floor_margin_source": "existing independent base-z label floor carried over unchanged from the v1 region (provisional); kept separate from the base axis tolerances and from any corridor",
+        "direction_deadband_m": "UNBOUND"
+      }
+    },
+    "graphic_card": {
+      "target_instance_id": "UNBOUND",
+      "reference_path": "UNBOUND",
+      "axis_map": {
+        "long": "UNBOUND",
+        "short": "UNBOUND",
+        "approach_away": "UNBOUND"
+      },
+      "region": {
+        "shape": "strip",
+        "tau_long_mm": 10.0,
+        "tau_short_mm": 10.0,
+        "tau_approach_mm": 10.0,
+        "tau_rot_rad": 0.35,
+        "floor_margin_m": 0.005,
+        "values_status": "provisional_isotropic_placeholder"
+      },
+      "crop": {
+        "center_px": "UNBOUND",
+        "side_px": "UNBOUND"
+      },
+      "gripper": {
+        "capture_raw": "UNBOUND",
+        "speed": 255
+      },
+      "path_constraints": {
+        "operator_statement": "more tolerance in z and x, less in y; target is a small horizontal tab on the card's SIDE.",
+        "operator_axis_words": {
+          "x": {
+            "frame": "base",
+            "token": "+x"
+          },
+          "y": {
+            "frame": "base",
+            "token": "+y"
+          },
+          "z": {
+            "frame": "base",
+            "token": "+z"
+          },
+          "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+        },
+        "operator_qualitative_anisotropy_base": {
+          "wider": [
+            "x",
+            "z"
+          ],
+          "tighter": [
+            "y"
+          ]
+        },
+        "approach_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "actual approach direction toward contact; per-component, not supplied (frame clarification is not a route)"
+        },
+        "escape_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "escape/backoff direction or multileg sequence; per-component, not supplied"
+        },
+        "low_zone": {
+          "height_axis": {
+            "frame": "base",
+            "token": "+z",
+            "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+          },
+          "height_mm": "UNBOUND",
+          "lateral_limits": [
+            {
+              "frame": "base",
+              "token": "+x",
+              "free_halfwidth_mm": "UNBOUND"
+            },
+            {
+              "frame": "base",
+              "token": "+y",
+              "free_halfwidth_mm": "UNBOUND"
+            }
+          ],
+          "_note": "below height_mm (base +Z above G), a base X/Y offset beyond free_halfwidth_mm is an endpoint interference risk; free widths are motion-corridor estimates, NOT task tolerances"
+        },
+        "intent": [
+          "raise_base_+z_if_low_and_outside_corridor",
+          "align_base_xy_at_safe_height",
+          "descend_inside_corridor"
+        ],
+        "numeric_profile_enabled": false,
+        "status": "frame_bound_by_operator__numbers_and_routes_unbound",
+        "transfer_clearance_m": "UNBOUND",
+        "transfer_clearance_note": "lift height of the automatic lift-lateral-descend primitive along escape_direction; not supplied, no default"
+      },
+      "base_region": {
+        "frame": "robot_base",
+        "shape": "box",
+        "tau_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "tau_rot_rad": "UNBOUND",
+        "source": "no numeric tolerance given for this component",
+        "_note": "v2 anisotropic readiness scoring on BASE-frame error (never rotated by G or tool orientation). Unbound axes are masked, not defaulted. Distinct from the independent base-z floor and from motion corridors.",
+        "floor_margin_m": 0.005,
+        "floor_margin_source": "existing independent base-z label floor carried over unchanged from the v1 region (provisional); kept separate from the base axis tolerances and from any corridor",
+        "direction_deadband_m": "UNBOUND"
+      }
+    },
+    "cpu": {
+      "target_instance_id": "UNBOUND",
+      "reference_path": "UNBOUND",
+      "axis_map": {
+        "long": "UNBOUND",
+        "short": "UNBOUND",
+        "approach_away": "UNBOUND"
+      },
+      "region": {
+        "shape": "ellipsoid",
+        "tau_long_mm": 5.0,
+        "tau_short_mm": 5.0,
+        "tau_approach_mm": 5.0,
+        "tau_rot_rad": 0.35,
+        "floor_margin_m": 0.005,
+        "values_status": "provisional_isotropic_placeholder"
+      },
+      "crop": {
+        "center_px": "UNBOUND",
+        "side_px": "UNBOUND"
+      },
+      "gripper": {
+        "capture_raw": "UNBOUND",
+        "speed": 255
+      },
+      "path_constraints": {
+        "operator_statement": "small notch-like region requiring a vertical approach; when a little too low, rise before approaching/descending.",
+        "operator_axis_words": {
+          "x": {
+            "frame": "base",
+            "token": "+x"
+          },
+          "y": {
+            "frame": "base",
+            "token": "+y"
+          },
+          "z": {
+            "frame": "base",
+            "token": "+z"
+          },
+          "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+        },
+        "operator_qualitative_anisotropy_base": {},
+        "approach_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "actual approach direction toward contact; per-component, not supplied (frame clarification is not a route)"
+        },
+        "escape_direction": {
+          "frame": "UNBOUND",
+          "token": "UNBOUND",
+          "_note": "escape/backoff direction or multileg sequence; per-component, not supplied"
+        },
+        "low_zone": {
+          "height_axis": {
+            "frame": "base",
+            "token": "+z",
+            "source": "x/y/z = robot base-frame EEF translation axes (accepted TCP convention); rise/lower = base +Z/-Z"
+          },
+          "height_mm": "UNBOUND",
+          "lateral_limits": [
+            {
+              "frame": "base",
+              "token": "+x",
+              "free_halfwidth_mm": "UNBOUND"
+            },
+            {
+              "frame": "base",
+              "token": "+y",
+              "free_halfwidth_mm": "UNBOUND"
+            }
+          ],
+          "_note": "below height_mm (base +Z above G), a base X/Y offset beyond free_halfwidth_mm is an endpoint interference risk; free widths are motion-corridor estimates, NOT task tolerances"
+        },
+        "intent": [
+          "raise_base_+z_if_low_and_outside_corridor",
+          "align_base_xy_at_safe_height",
+          "descend_inside_corridor"
+        ],
+        "numeric_profile_enabled": false,
+        "status": "frame_bound_by_operator__numbers_and_routes_unbound",
+        "transfer_clearance_m": "UNBOUND",
+        "transfer_clearance_note": "lift height of the automatic lift-lateral-descend primitive along escape_direction; not supplied, no default"
+      },
+      "base_region": {
+        "frame": "robot_base",
+        "shape": "box",
+        "tau_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "tau_rot_rad": "UNBOUND",
+        "source": "no numeric tolerance given for this component",
+        "_note": "v2 anisotropic readiness scoring on BASE-frame error (never rotated by G or tool orientation). Unbound axes are masked, not defaulted. Distinct from the independent base-z floor and from motion corridors.",
+        "floor_margin_m": 0.005,
+        "floor_margin_source": "existing independent base-z label floor carried over unchanged from the v1 region (provisional); kept separate from the base axis tolerances and from any corridor",
+        "direction_deadband_m": "UNBOUND"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "_comment": "Robot home pose, captured from current state. Loaded by scripts/run_skills.py and any future helper that needs a home target. Re-capture by running the snippet in this comment with the desired pose: import rtde_receive, json; recv = rtde_receive.RTDEReceiveInterface(IP); json.dump({\"joints_rad\": list(recv.getActualQ()), \"gripper_pos\": 3}, open(\"configs/home_position.json\", \"w\"), indent=2)",
+  "joints_rad": [
+    -1.6216805616961878,
+    -1.799464841882223,
+    -1.1951805353164673,
+    -1.7182165584959925,
+    1.5696913003921509,
+    3.0913891792297363
+  ],
+  "gripper_pos": 3
+}

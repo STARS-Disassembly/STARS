@@ -1,0 +1,18 @@
+{
+  "_readme": [
+    "The component kinds of CALIPER for the commands of frontier_disassembly.rsi.",
+    "section: the mark with which the first paragraph of the kind's section begins. skills: the routines of the kind are those whose names begin so.",
+    "refused_descent_counts: a last descent that the safety floor refused counts when the pose it aimed at lies in the success region.",
+    "part: the kind in words, for the request of its code-based skill; executor_note: what the executor does by itself for this kind, for the same request.",
+    "shared_skills: the routines that no kind owns; an offline update of one kind leaves them as they are."
+  ],
+  "kinds": {
+    "cpu_fan": {"section": "CPU FAN:", "skills": ["fan_"], "refused_descent_counts": false, "part": "the CPU cooler fan"},
+    "cpu": {"section": "CPU LEVER:", "skills": ["cpu_", "lever_"], "refused_descent_counts": false, "part": "the CPU from its socket"},
+    "graphic_card": {"section": "GRAPHICS CARD:", "skills": ["card_", "gpu_", "flange_", "graphic"], "refused_descent_counts": false, "part": "a graphics card",
+                     "executor_note": "FOR THIS KIND the executor does one thing by itself. After the last waypoint anchored to the start pose and before the first waypoint anchored to the base, it turns the wrist joint back to its home angle, in place, with a joint move. The demonstration contains this turn. It is not a waypoint."},
+    "connector": {"section": "CONNECTOR:", "skills": ["connector_", "plug_"], "refused_descent_counts": false, "part": "a cable connector"},
+    "ram": {"section": "RAM:", "skills": ["ram_"], "refused_descent_counts": true, "part": "a RAM module"}
+  },
+  "shared_skills": ["paired_transfer", "sighted_route", "metric_route", "edge_trim"]
+}

@@ -1,0 +1,311 @@
+{
+  "schema_version": "collection.v1",
+  "_readme": [
+    "Static near-handoff collection bindings. The plan CSV is dimensionless; `plan_binding` converts scaled offsets into millimetres on bound component axes of the goal frame.",
+    "scale_mm reproduces the plan's temporary preview scale and is provisional. allowed_mm is a corridor, not a tolerance. approach_away_min_mm >= 0 means no generated pose goes toward contact past the reference.",
+    "session_split_map keys are the EXACT planned_session values in the CSV (train_session 1050 rows, calibration_session 225, source_holdout_session 225). One capture run covers exactly one planned session (`run --session ...`); the exporter refuses one acquisition session spanning several splits.",
+    "v2 config-run (capture config-run) uses components.<c>.base_sampling (robot base frame) and ignores session_split_map; records are unassigned and grouped offline by whole source config (split_assign). plan_binding/session_split_map remain the legacy v1 contract for capture plan/run --session."
+  ],
+  "plan_csv": "tests/data/static_pose_candidates.csv",
+  "session_split_map": {
+    "train_session": "train",
+    "calibration_session": "calib",
+    "source_holdout_session": "test"
+  },
+  "target_consistency_policy": {
+    "mode": "unassessed",
+    "_note": "set mode=declared_instance_within_d_hat with max_d_hat to label scripted offsets near the declared instance as consistent; default leaves null"
+  },
+  "images": {
+    "derived_full_frame_size": 256,
+    "resize_filter": "PIL.Image.LANCZOS",
+    "crop_source": "same_native_wrist_frame"
+  },
+  "components": {
+    "cpu_fan": {
+      "plan_binding": {
+        "axis_1_component_axis": "long",
+        "axis_2_component_axis": "short",
+        "rotation_axis": "approach_away",
+        "scale_mm": {
+          "long": 10.0,
+          "short": 10.0,
+          "approach_away": 10.0
+        },
+        "allowed_mm": {
+          "long": [
+            -25.0,
+            25.0
+          ],
+          "short": [
+            -25.0,
+            25.0
+          ],
+          "approach_away": [
+            0.0,
+            15.0
+          ]
+        },
+        "approach_away_min_mm": 0.0,
+        "rotation_deg_range": [
+          -35.0,
+          35.0
+        ],
+        "clearance_m": 0.03,
+        "_v1_note": "legacy v1 goal-frame binding: used only by `capture plan` / `run --session`; v2 config-run ignores it (clearance included)"
+      },
+      "base_sampling": {
+        "frame": "robot_base",
+        "csv_axis_map": {
+          "offset_axis_1_scaled": "x",
+          "offset_axis_2_scaled": "y",
+          "offset_approach_away_scaled": "+z"
+        },
+        "scale_mm": {
+          "x": 5.0,
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "scale_source": "scaled 1.0 = the ~5 mm base-X task tolerance",
+        "allowed_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "rotation": {
+          "policy": "UNBOUND",
+          "_note": "rotation perturbation is a separate contract (not implied by the XYZ clarification); options: translation_only_ignore_planned_rotation | about_base_axis(axis, deg_range)"
+        },
+        "_note": "v2 sampler: offsets are applied directly in robot base coordinates at G and are NOT rotated by G orientation. The legacy v1 goal-frame component-axis binding (plan_binding) is preserved for v1 plan/run only."
+      }
+    },
+    "ram": {
+      "plan_binding": {
+        "axis_1_component_axis": "long",
+        "axis_2_component_axis": "short",
+        "rotation_axis": "approach_away",
+        "scale_mm": {
+          "long": 10.0,
+          "short": 10.0,
+          "approach_away": 10.0
+        },
+        "allowed_mm": {
+          "long": [
+            -25.0,
+            25.0
+          ],
+          "short": [
+            -25.0,
+            25.0
+          ],
+          "approach_away": [
+            0.0,
+            15.0
+          ]
+        },
+        "approach_away_min_mm": 0.0,
+        "rotation_deg_range": [
+          -35.0,
+          35.0
+        ],
+        "clearance_m": 0.03,
+        "_v1_note": "legacy v1 goal-frame binding: used only by `capture plan` / `run --session`; v2 config-run ignores it (clearance included)"
+      },
+      "base_sampling": {
+        "frame": "robot_base",
+        "csv_axis_map": {
+          "offset_axis_1_scaled": "x",
+          "offset_axis_2_scaled": "y",
+          "offset_approach_away_scaled": "+z"
+        },
+        "scale_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "scale_source": "unbound",
+        "allowed_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "rotation": {
+          "policy": "UNBOUND",
+          "_note": "rotation perturbation is a separate contract (not implied by the XYZ clarification); options: translation_only_ignore_planned_rotation | about_base_axis(axis, deg_range)"
+        },
+        "_note": "v2 sampler: offsets are applied directly in robot base coordinates at G and are NOT rotated by G orientation. The legacy v1 goal-frame component-axis binding (plan_binding) is preserved for v1 plan/run only."
+      }
+    },
+    "connector": {
+      "plan_binding": {
+        "axis_1_component_axis": "long",
+        "axis_2_component_axis": "short",
+        "rotation_axis": "approach_away",
+        "scale_mm": {
+          "long": 10.0,
+          "short": 10.0,
+          "approach_away": 10.0
+        },
+        "allowed_mm": {
+          "long": [
+            -25.0,
+            25.0
+          ],
+          "short": [
+            -25.0,
+            25.0
+          ],
+          "approach_away": [
+            0.0,
+            15.0
+          ]
+        },
+        "approach_away_min_mm": 0.0,
+        "rotation_deg_range": [
+          -35.0,
+          35.0
+        ],
+        "clearance_m": 0.03,
+        "_v1_note": "legacy v1 goal-frame binding: used only by `capture plan` / `run --session`; v2 config-run ignores it (clearance included)"
+      },
+      "base_sampling": {
+        "frame": "robot_base",
+        "csv_axis_map": {
+          "offset_axis_1_scaled": "x",
+          "offset_axis_2_scaled": "y",
+          "offset_approach_away_scaled": "+z"
+        },
+        "scale_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "scale_source": "unbound",
+        "allowed_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "rotation": {
+          "policy": "UNBOUND",
+          "_note": "rotation perturbation is a separate contract (not implied by the XYZ clarification); options: translation_only_ignore_planned_rotation | about_base_axis(axis, deg_range)"
+        },
+        "_note": "v2 sampler: offsets are applied directly in robot base coordinates at G and are NOT rotated by G orientation. The legacy v1 goal-frame component-axis binding (plan_binding) is preserved for v1 plan/run only."
+      }
+    },
+    "graphic_card": {
+      "plan_binding": {
+        "axis_1_component_axis": "long",
+        "axis_2_component_axis": "short",
+        "rotation_axis": "approach_away",
+        "scale_mm": {
+          "long": 10.0,
+          "short": 10.0,
+          "approach_away": 10.0
+        },
+        "allowed_mm": {
+          "long": [
+            -25.0,
+            25.0
+          ],
+          "short": [
+            -25.0,
+            25.0
+          ],
+          "approach_away": [
+            0.0,
+            15.0
+          ]
+        },
+        "approach_away_min_mm": 0.0,
+        "rotation_deg_range": [
+          -35.0,
+          35.0
+        ],
+        "clearance_m": 0.03,
+        "_v1_note": "legacy v1 goal-frame binding: used only by `capture plan` / `run --session`; v2 config-run ignores it (clearance included)"
+      },
+      "base_sampling": {
+        "frame": "robot_base",
+        "csv_axis_map": {
+          "offset_axis_1_scaled": "x",
+          "offset_axis_2_scaled": "y",
+          "offset_approach_away_scaled": "+z"
+        },
+        "scale_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "scale_source": "unbound",
+        "allowed_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "rotation": {
+          "policy": "UNBOUND",
+          "_note": "rotation perturbation is a separate contract (not implied by the XYZ clarification); options: translation_only_ignore_planned_rotation | about_base_axis(axis, deg_range)"
+        },
+        "_note": "v2 sampler: offsets are applied directly in robot base coordinates at G and are NOT rotated by G orientation. The legacy v1 goal-frame component-axis binding (plan_binding) is preserved for v1 plan/run only."
+      }
+    },
+    "cpu": {
+      "plan_binding": {
+        "axis_1_component_axis": "long",
+        "axis_2_component_axis": "short",
+        "rotation_axis": "approach_away",
+        "scale_mm": {
+          "long": 5.0,
+          "short": 5.0,
+          "approach_away": 5.0
+        },
+        "allowed_mm": {
+          "long": [
+            -15.0,
+            15.0
+          ],
+          "short": [
+            -15.0,
+            15.0
+          ],
+          "approach_away": [
+            0.0,
+            10.0
+          ]
+        },
+        "approach_away_min_mm": 0.0,
+        "rotation_deg_range": [
+          -35.0,
+          35.0
+        ],
+        "clearance_m": 0.03,
+        "_v1_note": "legacy v1 goal-frame binding: used only by `capture plan` / `run --session`; v2 config-run ignores it (clearance included)"
+      },
+      "base_sampling": {
+        "frame": "robot_base",
+        "csv_axis_map": {
+          "offset_axis_1_scaled": "x",
+          "offset_axis_2_scaled": "y",
+          "offset_approach_away_scaled": "+z"
+        },
+        "scale_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "scale_source": "unbound",
+        "allowed_mm": {
+          "x": "UNBOUND",
+          "y": "UNBOUND",
+          "z": "UNBOUND"
+        },
+        "rotation": {
+          "policy": "UNBOUND",
+          "_note": "rotation perturbation is a separate contract (not implied by the XYZ clarification); options: translation_only_ignore_planned_rotation | about_base_axis(axis, deg_range)"
+        },
+        "_note": "v2 sampler: offsets are applied directly in robot base coordinates at G and are NOT rotated by G orientation. The legacy v1 goal-frame component-axis binding (plan_binding) is preserved for v1 plan/run only."
+      }
+    }
+  }
+}

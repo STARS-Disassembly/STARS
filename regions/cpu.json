@@ -1,0 +1,38 @@
+{
+  "schema": "success_region.v1",
+  "component": "cpu",
+  "shape": "prism",
+  "bounds_mm": {
+    "x": [
+      -2.5,
+      0.2
+    ],
+    "y": [
+      -1.5,
+      1.5
+    ],
+    "z": [
+      -1.5,
+      1.5
+    ]
+  },
+  "outline_mm": [
+    [
+      -2.5,
+      -1.5
+    ],
+    [
+      0.2,
+      -1.5
+    ],
+    [
+      0.2,
+      1.5
+    ],
+    [
+      -2.5,
+      1.5
+    ]
+  ],
+  "frame": "pose minus G in mm: x / y in G's horizontal tool frame (x = finger axis), z = base Z; the verdict widens the region by 0.5 mm"
+}

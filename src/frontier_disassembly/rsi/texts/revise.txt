@@ -1,0 +1,80 @@
+== request ==
+A REVISION OF ONE COMPONENT'S PART OF THE LIBRARY FROM ALL ROBOT TRIALS OF THIS COMPONENT (offline; nothing moves and no trial is running).
+
+{goal}
+
+THE PURPOSE of the library: a fresh episode that carries the library ALONE to a board that lies somewhere else, is turned differently, may stand at another height and may carry another part of the same kind, is told a clearance height that is different in every trial, and reaches the goal pose in {limit} decisions. The episode has no lessons and no memory of any trial.
+
+WHAT HAPPENED. The library below is v{version:03d}. The robot trials of this component are given here, in sessions.
+- The sessions marked NEW: no revision has been made from these trials yet. In each trial a fresh episode carried the library that its case names and made all its decisions with it. The operator had taught the goal pose of the session by hand before its trials, and each trial was told a clearance height (each session below gives its number of trials and its heights).
+{earlier}A test asks once, and the same library asked twice does not always answer the same. A difference of one or two cases in a session is not a difference.
+Of every session each third trial is NOT given: a revision is afterwards tested on all trials of all sessions.
+
+THE CONDITION for taking a revision into the library: with it the library must become more accurate in the NEW sessions, over all their trials and over those not given here{condition}
+
+{finding}THE SESSIONS of this component. A session is one teaching of the goal pose by the operator, for one part and one library, or for the versions that one online practice wrote. Sessions with the same number of the taught goal share one teaching:
+{sessions}
+
+{tests}ABOUT THE TAUGHT GOAL. The operator teaches the goal pose by hand, once for each number of the taught goal, and every error is measured against the goal of the trial's own session. The sessions may have different parts (see the sessions), so no difference of teaching is given between them. An offset that shows in every session is yours to correct. An offset that only follows one teaching is not: do not fit one taught goal.
+
+WHAT A CASE SHOWS. "session". "clearance_above_goal_mm": how far above the goal the clearance height stood that the trial was told (the truth; the episode was told the height itself, as always). "sightings": the truth at each observation after the first: the move that would have taken the gripper from its pose at that observation exactly to the goal pose (x along the goal pose's jaw axis, y horizontal and 90 degrees counter-clockwise from x seen from above, down = how far below the gripper the goal was).
+A case of a NEW session is a robot trial of the library it names ("library"); the skills of another version than v{version:03d} may differ from those of the same names below. {decisions}: the decisions after the first as they were made on the robot: the skill and its arguments or the move, the reason given, and the move measured. "finish_planned_down_mm": the descent the last decision's skill computed; where the trial "ended" with a refusal, the controller did not carry that move out, and the arm stayed where the moves before it had brought it. The controller refuses a move whose target lies more than {floor_mm:g} mm below the goal; "refused_target_error_mm" is then the error of the pose that move aimed at. "error_mm": the measured error of the pose the trial ended at (final minus goal; a positive z means it ended above the goal) and "inside" the verdict of the success region of that part ({refused_rule}).
+{earlier_case}"views": whether the WRIST views of the case, one at each observation after the first, are attached.
+
+WHAT TO DO.
+(a) Read the cases as a whole, session by session, and find where the miss is made: where the decision before the last ends, what the finish estimates from there, what it does sideways. Compare what an estimate gave with what truly remained, and see what that difference follows: the part, the board, the clearance height, the distance that remained, the session.
+(b) A correction must hold in all sessions at once{new_and_earlier}. If an estimate is right in one session and off in another, what the teaching of one goal does not explain is an error of the estimate that follows the placement or the part: remove it from the estimate, and do not fit one session or one group of sessions. Where the sessions have ANOTHER PART of the same kind, look at the views of both for what differs between the parts, and tie the difference to a cue of the shape that is grasped, one that an episode can see in its own views: not a colour, not the board, not the place. If nothing of that kind separates two parts, take the one value that serves all sessions best and say in the notes how far a part of this kind may lie from it. A value chosen by session, by day, by board or by anything else that an episode cannot see is not allowed (rule 2).
+(c) Keep what the cases support. Where a rule is right on average and single cases scatter around it, leave it.
+(d) Every estimate must hold whatever the clearance height is.
+Changing nothing is a valid answer (send empty lists).
+{side}
+RULES FOR WHAT YOU WRITE
+1. Tie distance to what the IMAGES show and to the measured motion of the current trial, never to what the robot did in a past trial: no record of a single trial, and no account or count of past trials (what they did, how often, how far off). Write what an episode is to read and to do.
+2. No distances that are properties of a scene: how far a goal lies below the clearance height or below a later sighting, the descent that remains after a stage of a given length, a sum of travelled and remaining distance, the height of a part or of a goal. What a sighting looks like, the size of a feature in the image and the conversion of a scale that the episode measures are yours to state.
+3. Keep what belongs to the robot, the gripper and the cameras, and to this kind of component. Nothing that belongs to one board: a fresh episode does not know which board it is on.
+4. Prefer one rule with few conditions; no condition whose only support is a single case.
+5. Change only this component's part: {part_rule}. Paragraphs 1 to {shared_hi} and the skills {shared} are shared with the other components and stay as they are.{paragraph_0}
+
+THE CASES ({n}), one JSON object per line, session by session in time order.
+{cases}
+
+{images}
+
+THE LIBRARY (version v{version:03d}), as a fresh episode gets it. SKILLS: {skills}
+
+== condition ==
+, AND stay as accurate in the EARLIER ones, in every group of them. A part that gains in the NEW sessions what it loses in the EARLIER ones is not taken, and the part of v{version:03d} then stays.
+== condition_first ==
+. Otherwise the part of v{version:03d} stays.
+== earlier ==
+- The sessions marked EARLIER: the robot trials that earlier revisions were made from, each group with its number. They ran with earlier versions of the library, so their own decisions are not given. Instead a fresh episode that carried v{version:03d} alone was given each recorded trial up to its last observation and asked for its decision there, offline. Nothing was carried out. The pose the decision aimed at was computed and compared with the goal of the trial's own session.
+
+== tests ==
+THE TESTS OF v{version:03d}'s LAST DECISION IN THE EARLIER SESSIONS, over the cases given here (z = the height error of the pose the decision aimed at, final minus goal, positive above the goal, over the decisions that were not refused; "refused" = the controller would refuse a move of it: on the robot the arm then stays where it is):
+{table}
+
+== earlier_case ==
+A case of an EARLIER session gives "test_v{version:03d}": what the fresh episode with v{version:03d} decided when asked again. {last_decision}: the skill and its arguments or the move, the reason it gave, "planned_down_mm" (the descent its decision computed from the last observation: compare it with "down" at that observation), "refused", and the "error_mm" and "inside" of the pose it aimed at; for a refused descent "refused_target_error_mm" is the error of the pose that descent aimed at.
+
+== side ==
+
+THE SIDE VIEW of the last observation is attached for the same cases. The SIDE camera is fixed to the cell and sees the gripper and the part from outside. WHERE a part or the goal appears in the SIDE image (a row, a column) is its place in the cell, a property of the scene: a SIDE rule may use relations inside one SIDE view (a fingertip against the part) or a SIDE ray combined with a measured reading of the same point, never the position of a part or of the goal in the SIDE image. It also has to say what to do when the feature is hidden.
+
+== finding_earlier ==
+holds the EARLIER sessions as v{base:03d} does,
+== finding_lost ==
+Find in the cases what took the lost cases outside and correct it under the same rules.
+== finding ==
+AN EARLIER ANSWER TO THIS REQUEST, ITS TEST, AND WHY IT WAS NOT TAKEN. This request was answered once before, from the same cases. Its revision was tested: fresh episodes carrying the revised library were asked once for the last decision of every trial of every session, the trials not given here included. Over the cases given here, inside the region with v{base:03d} asked that way -> with that answer:
+{sessions}
+{groups}
+
+THE CASES GIVEN HERE THAT v{base:03d} HOLDS AND THAT ANSWER LOST ({n}), one JSON object per line. "test_v{base:03d}" and "test_earlier_answer" are the tests of v{base:03d} and of that answer, each the last decision of a fresh episode at the last observation: compare them.
+{lost}
+
+WHAT THAT ANSWER WROTE, word for word. Its paragraphs replaced the paragraphs of the same numbers and its skills the skills of the same names in v{base:03d}, the library below; everything else was v{base:03d}'s.
+PARAGRAPHS: {paragraphs}
+SKILLS: {skills}
+SKILLS REMOVED: {removed}
+
+WHAT IS ASKED NOW. Answer the request again with this in mind: a revision that {hold}gains in the NEW sessions, and keeps what the cases support of that answer. {find}Your changes are applied to v{base:03d}, the library below, not to that answer: send complete every paragraph and every skill that is to differ from v{base:03d}, those of that answer that you keep included. Changing nothing remains a valid answer.

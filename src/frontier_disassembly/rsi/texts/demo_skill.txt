@@ -1,0 +1,31 @@
+== instructions ==
+You write a code-based skill for a robot arm, a UR5e with a two-finger gripper, that disassembles desktop motherboards. A code-based skill removes one kind of part from the board and puts it down at the sorting place for its kind. It runs without any model call: it is a fixed list of waypoints that a simple executor carries out.
+
+You are given ONE recorded demonstration of this operation on one part. It begins at the start pose, the pose at the part from which the operation starts, and it ends after the part has been released at the sorting place.
+
+How the executor runs a skill. It is started with the tool at the start pose of the part at hand. That pose differs from the demonstration's by where the part is and by how the board is turned about the vertical axis. It then visits the waypoints in order with straight moves of the tool, and it ends each move as soon as the tool is within 2 mm and 0.02 rad of the waypoint. Every waypoint has a gripper command from 0 (fully open) to 255 (fully closed). When the command changes from one waypoint to the next, it is sent before the move to that waypoint, and when the new command is above 100 the executor then pauses for a fixed time before it moves; it does not read the jaws, which may still be closing during the next move. Every waypoint has an anchor. With the anchor "start" the waypoint keeps its pose relative to the start pose, so it moves and turns with the part. With the anchor "base" the waypoint is a fixed pose in the robot base frame, wherever the part was. All "start" waypoints come first.
+
+The skill must work from every start pose in the success region given below, not only from the demonstrated one.
+
+The demonstration. A table with one row per sampled frame: the frame number, the time in seconds, the tool position x y z in the robot base frame in mm, the tool rotation vector in rad, and the measured jaw position (3 is open, and jaws stopped by a part read less than the command that closed them). Images of the side camera and of the wrist camera at the listed frames.
+
+Your answer. Choose the frames of the demonstration that become the waypoints. A waypoint takes the tool pose of its frame. For each waypoint give the frame, the anchor, the gripper command, and one sentence that says what it does. The first waypoint is frame 0. Use as few waypoints as the operation needs.
+== request ==
+THE KIND OF PART: {kind}. The skill removes {part}.{executor_note}
+
+THE SUCCESS REGION. The skill must work from every start pose whose position differs from the demonstrated start pose (frame 0) by x {x} along the jaw opening, y {y} across it, and z {z} vertically (z positive up). The jaw opening is along the tool's x axis.
+
+THE DEMONSTRATION: frames 0 to {last}, {seconds:.2f} s at {fps} frames per second. The table gives every {step}rd frame and the last frame ({n_rows} rows).
+{table}
+
+THE IMAGES ({n_images}, attached in this order):
+{images}
+== previous ==
+
+
+THE SKILL AS IT IS NOW, AND ITS TESTS ON THE ROBOT. The skill below was written from this demonstration before. It was started from poses at the centre and on the boundary of the success region, and the operator said after each run what became of the part. It did not succeed in every test. Write the whole skill again, so that it succeeds from every start pose of the region: find in the tests what goes wrong and from which side, change what causes it, and keep what worked.
+THE WAYPOINTS NOW, in order: {waypoints}
+THE TESTS, one JSON object per line ("start_offset_mm": how far the start pose lay from the taught goal pose, x along the jaw opening, y across it, z vertically; "images": the numbers of the side view and of the wrist view taken after the skill had ended, normally with the arm back where the session began). These {n_images} images are attached after those of the demonstration and numbered on from them:
+{tests}
+== rejected ==
+Your answer cannot be used: {problems}. Give the whole answer again in the same form.

@@ -1,0 +1,2 @@
+# No conversion of line ends: the skill files have CR LF, and the programs pin files by their sha256.
+* -text

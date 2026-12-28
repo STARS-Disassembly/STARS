@@ -1,0 +1,252 @@
+{
+  "schema_version": "experiment_b.v2",
+  "_readme": [
+    "Experiment B: AUTOMATIC nearby collection. source-board placement/config -> component -> automatic collection. Copy this file and bind the UNBOUND values; nothing here is guessed.",
+    "Original collection pipeline = SEA-VLA scripts/run_collection.py (FrameRecorder + EpisodeBuffer + DatasetWriter), loaded unchanged by file path by frontier_disassembly.experiment_b; SEA-VLA is the ONE `src` root of the process (collection-runtime is never imported; the joystick is never used). Live wire compatibility with the active T1/T2 producer is an attended check.",
+    "Boundaries are X/Y/Z, millimetres, relative to the taught reference G (offset 0 must lie inside). In schema v2 X/Y are in G's horizontal TOOL frame (x = gripper finger axis projected on the table, y perpendicular, z = base Z); approach mode rotates them by G's yaw about base Z before adding them to G (see frame_note). v1 configs keep the base-frame, never-rotated meaning but are read only for old records: both run modes (static and approach) need a v2 config. cpu_fan/connector/graphic_card/cpu use intervals_mm {x,y,z}. RAM is NEVER run as a plain box: it needs the explicit strip {long_axis_tool x|y, half_length_mm, half_width_mm, z_mm} (v1 configs spell the key long_axis_base). All five components ship bound; workspace_bounds stays UNBOUND until measured, and motion is refused until ALL needed values are bound. Bind an axis you do not want varied as [0, 0] explicitly.",
+    "Motion per sample, three moveL legs (never moveJ): LIFT base +Z by 0.10 m keeping the current orientation -> LATERAL to the endpoint XY at max(z_current, z_target)+0.10, adopting G's orientation on this leg -> DESCEND purely vertically onto the endpoint. ENDPOINTS are only inside the region (never widened); the lifted waypoints may sit above it and EVERY waypoint must lie inside workspace_bounds before the first motion. The arm's base XY must already be inside the region's XY footprint around G (box, or the RAM strip footprint), else the run is refused before any motion, because the donor's 0.10 m lift is proven only as a vertical retreat, not as a cross-board transit height; start z is free (e.g. at G after teach). PROVENANCE: only the 0.10 m lift (read from SEA-VLA scripts/run_stage_b_pre_collection.py; also in the collection-runtime's run_collection.py, cited read-only, never imported) and the moveL speed/accel 0.05 m/s / 0.1 m/s^2 (run_stage_b_pre_collection.py) are donor-proven. The original SEA-VLA run_collection.py has no lift constant. The lateral-at-height and vertical-descent legs implement the rise -> align -> descend with this project's accepted v1 lift-lateral-descend pattern (geometry.waypoints_lift_lateral_descend semantics); they are NOT donor unchanged. Taught orientation, no rotations; the start-vs-G rotation difference is shown before the first leg.",
+    "workspace_bounds (base frame, metres) must be bound: every endpoint and EVERY transfer waypoint (lift, lateral, descend of all planned transfers) is checked before the first motion, plus the existing per-leg admission in capture.execute_linear_legs. Live needs an interactive TTY and one Enter confirmation. motion.blend_radius_m (0.01 m; 0 = stop at every waypoint) sends a multi-leg move as ONE blended moveL path (blend on every waypoint but the last, each clamped to 45 % of the shorter adjacent segment, 0 at a degenerate one), so the arm stops once per move and keys are read after the whole path.",
+    "Stored frames: phase b_auto_interval_sampling, control_source scripted_b_interval (never teleop, never positive BC). Third view wrist_roi_rgb = native_wrist[95:450,555:1180] from the same native frame (exactly 1280x720 required; no resize). Output goes to its own B root (never raw_data, never under the donor's data/), one sub-root per sample.",
+    "STATIC MODE KEYFRAMES AND SHELL: each static visit's settled hold lasts recording.hold_goal_s (and at least hold_frames frames) and stores keyframes.per_hold native pairs plus one judge_capture.v1 row per keyframe in records.jsonl (phase b_auto_interval_sampling, settled, inside_success_region). With a v2 reference the gripper is set to the component's gripper_raw first (as in approach mode; the reference's gripper values are records only) and board_id is recorded. `run --mode static --shell` is refused until the component's shell_mm and shell_min_height_mm are bound; it visits points up to shell_mm outside the success region in tool-frame XY, z from shell_min_height_mm to approach_clearance_mm above G, flagged inside_success_region false.",
+    "APPROACH MODE (schema v2): the `approach` block (starts uniform inside the HEMISPHERE of radius start_box_mm.xy = 40 mm above the goal, z from the component's approach_clearance_mm up to the radius, outer_fraction 0 (the starts fill the 4 cm hemisphere), tilt 0 deg, per-component yaw_deg, rotation only for starts at least rotation_min_lateral_mm away, budget.excursions_per_cell, budget.shell_excursions_per_cell) plus per-component gripper_raw, approach_clearance_mm, yaw_deg, preinsert_height_mm (null = none; never above the clearance; all five ship null: a split descent behaves like a two-stage insertion) and approach_prompt drive the approach collection. The approach travels laterally at the clearance height (never higher) even when the start is high. start_box_mm.z[0] 'UNBOUND' is deliberate: it means 'equal to the component's approach_clearance_mm'. The five gripper_raw values are measured from SEA-VLA demonstrations; shell_mm (10 mm) and shell_min_height_mm (= approach_clearance_mm) are bound so --shell correction excursions run out of the box: shell starts sit outside the region in tool-frame XY and at the clearance height, never lower. Tool-frame rule: intervals_mm, the RAM strip and the start box are in G's horizontal tool frame, so teach G with the tool already in the component's orientation.",
+    "ONE PLACEMENT, ONE FLOW: `teach-all` teaches every component in the order cpu_fan, ram, connector, graphic_card, cpu (one joystick for the whole command, an existing <out-dir>/<component>_G.json is skipped) and then binds workspace_bounds from the cpu G; `collect` then works through the same order with one world and one Enter: per component it sets the gripper, transfers (lift 0.10 m above the higher pose, lateral, descend onto G + approach_clearance_mm, every waypoint inside workspace_bounds), runs the approach and shell excursions the ledger says remain, and asks the operator to remove the part and press Enter before the next."
+  ],
+  "donor_root": "SEA-VLA",
+  "robot": {
+    "host": "127.0.0.1",
+    "port": 6000,
+    "obs_port": 6002
+  },
+  "cameras": {
+    "wrist": {
+      "host": "127.0.0.1",
+      "port": 5000
+    },
+    "base": {
+      "host": "127.0.0.1",
+      "port": 5001
+    },
+    "native": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "workspace_bounds": {
+    "low": [
+      -0.562220728296465,
+      -0.9384001596831206,
+      0.008930393276964491
+    ],
+    "high": [
+      0.437779271703535,
+      0.06159984031687937,
+      0.5139303932769645
+    ]
+  },
+  "workspace_bounds_source": "the taught cpu G: z 5 mm below it, xy +-0.5 m, top +0.5 m",
+  "motion": {
+    "linear_speed": 0.05,
+    "linear_accel": 0.1,
+    "blend_radius_m": 0.01,
+    "primitive_timeout_s": 20.0,
+    "stale_max_age_s": 0.5,
+    "fresh_obs_max_wait_s": 0.5,
+    "settle": {
+      "dq_threshold_rad": 0.002,
+      "window_samples": 3,
+      "min_duration_s": 0.1,
+      "timeout_s": 3.0,
+      "poll_s": 0.05
+    }
+  },
+  "sim": {
+    "joints_rad": [
+      -1.6216805616961878,
+      -1.799464841882223,
+      -1.1951805353164673,
+      -1.7182165584959925,
+      1.5696913003921509,
+      3.0913891792297363
+    ],
+    "gripper_raw": 3,
+    "_note": "inert --sim arm start only (the shipped HOME joints); never used for live"
+  },
+  "approach": {
+    "start_box_mm": {
+      "xy": 40.0,
+      "z": [
+        "UNBOUND",
+        40.0
+      ]
+    },
+    "outer_box_mm": {
+      "xy": 40.0
+    },
+    "outer_fraction": 0.0,
+    "start_rotation_deg": {
+      "tilt": 0.0,
+      "yaw_default": 10.0
+    },
+    "rotation_min_lateral_mm": 15.0,
+    "gripper_tolerance_counts": 12,
+    "budget": {
+      "excursions_per_cell": 30,
+      "shell_excursions_per_cell": 30,
+      "above_excursions_per_cell": 20
+    },
+    "auto_remove": {
+      "start_radius_mm": 60.0,
+      "excursions_per_cell": 30
+    },
+    "above_mm": [
+      1.0,
+      20.0
+    ]
+  },
+  "removal": {
+    "graphic_card_direct_csv": "configs/skills/graphic_card_direct.csv",
+    "move_speed": 0.15
+  },
+  "recording": {
+    "hold_frames": 3,
+    "hold_timeout_s": 3.0,
+    "hold_goal_s": 0.5,
+    "hold_start_s": 0.2,
+    "hold_preinsert_s": 0.5,
+    "wrist_native_10hz": false
+  },
+  "keyframes": {
+    "per_hold": 3,
+    "approach_every_s": 0.5,
+    "format": "png"
+  },
+  "frame_note": "intervals_mm / strip / start box are in G's horizontal tool frame (x = finger axis); z is base Z",
+  "components": {
+    "cpu_fan": {
+      "region_shape_intent": "strip",
+      "intervals_mm": {
+        "x": [
+          -0.8827728279004834,
+          0.9265071730582286
+        ],
+        "y": [
+          -4.778149815181754,
+          5.541500901877468
+        ],
+        "z": [
+          -1.5,
+          3.9177154651293398
+        ]
+      },
+      "gripper_raw": 150,
+      "approach_clearance_mm": 4.082,
+      "yaw_deg": 10.0,
+      "preinsert_height_mm": null,
+      "approach_prompt": "Approach the CPU fan until it can be grasped.",
+      "shell_mm": 10.0,
+      "shell_min_height_mm": 4.082,
+      "source": "x = finger axis, z fixed at G"
+    },
+    "ram": {
+      "region_shape_intent": "strip_along_slot",
+      "gripper_raw": 166,
+      "approach_clearance_mm": 13.0,
+      "yaw_deg": 10.0,
+      "preinsert_height_mm": null,
+      "approach_prompt": "Approach the RAM stick until it can be grasped.",
+      "shell_mm": 10.0,
+      "shell_min_height_mm": 13.0,
+      "source": "strip along tool y",
+      "intervals_mm": {
+        "x": [
+          -1.1547181753324811,
+          1.9614384310730106
+        ],
+        "y": [
+          -31.321596569934204,
+          24.203007174800355
+        ],
+        "z": [
+          -5.691685533302515,
+          6.0
+        ]
+      }
+    },
+    "connector": {
+      "region_shape_intent": "strip",
+      "intervals_mm": {
+        "x": [
+          -0.6178537523159512,
+          1.5602181627095584
+        ],
+        "y": [
+          -2.5573224037775772,
+          5.402274866256767
+        ],
+        "z": [
+          -4.278818479403923,
+          1.2668145183251378
+        ]
+      },
+      "gripper_raw": 144,
+      "approach_clearance_mm": 13.733,
+      "yaw_deg": 10.0,
+      "preinsert_height_mm": null,
+      "approach_prompt": "Approach the connector until it can be grasped.",
+      "shell_mm": 10.0,
+      "shell_min_height_mm": 13.733,
+      "source": "x = finger axis"
+    },
+    "graphic_card": {
+      "region_shape_intent": "vertical_strip",
+      "intervals_mm": {
+        "x": [
+          -9.0,
+          4.4
+        ],
+        "y": [
+          -3.0,
+          3.0
+        ],
+        "z": [
+          -4.607257299189927,
+          5.475661987543706
+        ]
+      },
+      "gripper_raw": 76,
+      "approach_clearance_mm": 22.524,
+      "yaw_deg": 10.0,
+      "preinsert_height_mm": null,
+      "approach_prompt": "Approach the metal bracket at the end of the graphics card until it can be grasped.",
+      "shell_mm": 10.0,
+      "shell_min_height_mm": 22.524,
+      "source": "x across the card (finger axis), y along the card; teach G with the tool rotated 90 deg"
+    },
+    "cpu": {
+      "region_shape_intent": "ellipsoid",
+      "intervals_mm": {
+        "x": [
+          -1.5,
+          0.2
+        ],
+        "y": [
+          -1.5,
+          1.5
+        ],
+        "z": [
+          -1.0,
+          0.9
+        ]
+      },
+      "gripper_raw": 227,
+      "approach_clearance_mm": 6.1,
+      "yaw_deg": 10.0,
+      "preinsert_height_mm": null,
+      "approach_prompt": "Approach the CPU until it can be grasped.",
+      "shell_mm": 10.0,
+      "shell_min_height_mm": 6.1,
+      "source": "x = finger axis"
+    }
+  },
+  "_export_note": "The approach_prompt per component is the sentence the policy checkpoints were trained with. The graphics card is grasped at the fixed metal bracket at its end, so its sentence names the bracket. Not a config to collect with."
+}

@@ -1,0 +1,74 @@
+{
+  "schema_version": "terminal_heavy_probe.v1",
+  "_readme": [
+    "Terminal-heavy new-board preliminary probe. Exact model identity: path and norm SHA-256.",
+    "policy_server.port is UNBOUND on purpose. Bind the port of the terminal-heavy server (src/frontier_disassembly/terminal_heavy_server.py) after operator model selection.",
+    "Before any motion the probe compares the server's published metadata (model_id, checkpoint_path, norm_sha256, config, action_horizon, decoded_action_dim, action_semantics) with `model` + `expected_server_metadata`; a mismatch refuses the run.",
+    "No skill, no corrector, no new goal channel. The policy request carries only two squashed 256 images, the 7-D state and the native task prompt, looked up by component NAME in the donor registry (never by task index).",
+    "gripper_cap_profile selects a NAMED execution-only approach cap. Independently of the profile, raw gripper >= stop_band_lower_norm (240/255) is STOP-channel semantics and is never sent as a physical close, for every component including cpu and for the no-cap profile."
+  ],
+  "model": {
+    "model_id": "terminal_stop_heavy__cont9999_u10000",
+    "checkpoint_path": "checkpoints/terminal_stop_heavy/9999",
+    "norm_stats_path": "checkpoints/terminal_stop_heavy/9999/assets/ur5e_terminal_stop_heavy_10hz/norm_stats.json",
+    "norm_stats_sha256": "e3dff1fbf5ca7dc466683dd3d4e95e1528aca2172592373e0d3d1c8c9b69dab5",
+    "openpi_config": "pi05_droid_ur5e_lora_10hz",
+    "action_format": "openpi_absolute_joint_h10x7",
+    "served_by": "src/frontier_disassembly/terminal_heavy_server.py"
+  },
+  "expected_server_metadata": {
+    "action_horizon": 10,
+    "decoded_action_dim": 7,
+    "action_semantics": "absolute_joint_and_normalized_gripper"
+  },
+  "policy_server": {"host": "127.0.0.1", "port": "UNBOUND"},
+  "task_registry_path": "SEA-VLA/src/stage_b_pre/config.py",
+  "runtime_profile": {
+    "name": "conservative_native_shared",
+    "fps": 10,
+    "open_loop_horizon": 10,
+    "max_steps": 600,
+    "max_joint_delta_rad_per_step": 0.05,
+    "max_consecutive_stale": 5,
+    "gripper_cap_profile": "historical_160",
+    "trial_time_budget_s": 90.0,
+    "max_dispatch_source_age_s": 0.5,
+    "max_chunk_source_age_s": 2.0,
+    "policy_timeouts_s": {"connect": 10.0, "metadata": 10.0, "cold_start_inference": 120.0, "inference": 2.0},
+    "_note": "Shared by ordinary and joystick_near. max_joint_delta matches the donor SafetyMonitor default (0.05 rad/step). Change the cap profile only by name; the choice is recorded in every trial. After a blocking inference the probe rechecks operator keys, the trial time budget and the source observation age before dispatch; every command is admitted against the configured workspace (current and predicted FK TCP). Policy waits are bounded; a timeout closes the connection so an abandoned request can never dispatch later."
+  },
+  "gripper_cap_profiles": {
+    "historical_160": {
+      "approach_cap_enabled": true,
+      "value_norm": 0.6274509803921569,
+      "stop_band_lower_norm": 0.9411764705882353,
+      "components": ["cpu_fan", "ram", "connector", "graphic_card"],
+      "initial_held_gripper_norm": 0.0,
+      "_note": "160/255 approach cap of the donor's rollout-eval runner config; cpu exempt from the cap, never from the STOP-band hold"
+    },
+    "donor_180": {
+      "approach_cap_enabled": true,
+      "value_norm": 0.7058823529411765,
+      "stop_band_lower_norm": 0.9411764705882353,
+      "components": ["cpu_fan", "ram", "connector", "graphic_card"],
+      "initial_held_gripper_norm": 0.0,
+      "_note": "180/255 default of the donor TracedChunkRunner GripperCapConfig"
+    },
+    "no_approach_cap": {
+      "approach_cap_enabled": false,
+      "value_norm": 1.0,
+      "stop_band_lower_norm": 0.9411764705882353,
+      "components": [],
+      "initial_held_gripper_norm": 0.0,
+      "_note": "approach-band gripper values dispatched unchanged; the STOP band (>= 240/255) is STILL withheld. Not recommended for the probe."
+    }
+  },
+  "native_stop_rules": {
+    "_source": "SEA-VLA src/agents/vla_agent.py VLAAgent.STOP_PARAMS; 'default' applies to components without their own entry (cpu_fan, connector, graphic_card). Evaluated on the raw chunk: n_consec consecutive proposals within one chunk, joint delta <= delta_thresh, raw gripper > grip_thresh.",
+    "cpu": {"n_consec": 3, "delta_thresh": 0.004, "grip_thresh": 0.97},
+    "ram": {"n_consec": 5, "delta_thresh": 0.008, "grip_thresh": 0.95},
+    "cpu_fan": {"n_consec": 3, "delta_thresh": 0.005, "grip_thresh": 0.95},
+    "connector": {"n_consec": 3, "delta_thresh": 0.005, "grip_thresh": 0.95},
+    "graphic_card": {"n_consec": 3, "delta_thresh": 0.005, "grip_thresh": 0.95}
+  }
+}

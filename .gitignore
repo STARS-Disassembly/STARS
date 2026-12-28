@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+*.log
+.env
+.env.*
+# what the programs write: runs, taught regions, volumes and heights, libraries
+/data/
+/runs/

@@ -1,0 +1,2303 @@
+{
+  "schema": "frontier_library.v1",
+  "version": 2,
+  "parent_version": 1,
+  "source": {
+    "kind": "result",
+    "feedback_origin": true,
+    "operator_guidance": true,
+    "model": "gpt-6.2-astra",
+    "effort": "xhigh",
+    "consolidation": {
+      "base_version": 1,
+      "components": {
+        "ram": [
+          {
+            "paragraphs_changed": [
+              67,
+              69,
+              70,
+              71,
+              72,
+              73,
+              74,
+              76,
+              77,
+              78,
+              79,
+              81,
+              82,
+              84,
+              85
+            ],
+            "skills": [
+              "ram_bank_stage",
+              "ram_midpoint_finish"
+            ],
+            "removed": []
+          }
+        ],
+        "graphic_card": [
+          {
+            "paragraphs_changed": [
+              38,
+              39,
+              40,
+              41,
+              42,
+              43,
+              45,
+              46,
+              47,
+              49
+            ],
+            "skills": [
+              "flange_line_finish"
+            ],
+            "removed": []
+          }
+        ],
+        "cpu": [
+          {
+            "paragraphs_changed": [
+              23,
+              29,
+              31,
+              32,
+              33
+            ],
+            "skills": [
+              "lever_elbow_finish"
+            ],
+            "removed": []
+          }
+        ]
+      }
+    }
+  },
+  "notes": "Use the CURRENT trial's target, opening, measured poses, clearance, bounds and decision limit. There are no component stations, board elevations or finish elevations in this library. Examples illustrate interfaces; they are not waypoints. The 3-D/2-D samples in two functions are calibration sightings of the ROBOT NIB in the fixed camera, not destinations.\n\nThree-decision plan: (1) Identify the material feature and actual working surfaces. Save the measured pose and one or preferably two sharp features BEFORE moving. For paired transfer match the SAME point in WRIST and SIDE; select a destination mode if it isn't the aim. Normally transfer slantwise to taught clearance without turning. (2) Check measured arrival, reacquire the component, verify BOTH working-pad lanes. Record the pre-trim pose and readings. Trim while clear if needed, then stage vertically for a useful independent reading. Choose the stage AND the next reading window before moving. (3) Reread, estimate the COMPLETE remaining approach, and reconsider XY as well as depth if the scale changed. Correct below clearance only by retracting vertically, trimming at clearance and descending vertically. Otherwise hold the verified lane. Don't stop high just because the last stretch will go out of view.\n\nAn unchanged gripper moving entirely at or above taught clearance clears the board; that doesn't certify a rotation, external obstacles or the exploration volume. Lift first if necessary. Never blend lateral travel with descent below clearance. The .30 m limit is on vector norm. Compare computed AND measured travel. A refusal, guard zero, prefix, cap or barely executed move is not arrival. A nominal 202 mm transfer once hardly travelled. Don't automatically run a low lateral leg after an uncertain lift. If decision one transfer fails, transfer on two and combine verified trim and descent on three. A guard zero isn't a range estimate.\n\nCoordinates are fractions of the named FULL view. From WRIST CROP: u=(555+625*u_crop)/1280, v=(95+355*v_crop)/720. Pixel distances here are native WRIST pixels unless called SIDE. Let a be the horizontal unit projection of tool x, b its +90 degree rotation about base Z. In exploration a,b were +X,+Y; a was nearly -Y on some bracket approaches. Translating along +a shifted stationary WRIST marks RIGHT. +b shifted them UP and magnified them. Measured -119.9 mm along exploration X shifted a mark about 281 pixels left; +64 mm about 174 right; +102.9 mm along Y about 253 up. In fixed SIDE, +X moved the tool mainly up, +Y left (1.8\u20132.2 pixels/mm on tested lanes), -Z down. An 80 mm fall moved nibs 106 pixels down and 34 left; column drift reversed elsewhere. A 14.7 mm fall gave 17 pixels down locally. SIDE row difference isn't insertion depth.\n\nEmpirical WRIST model: A=1280*u-640, B=720*v+145, C=(1985-B)/2. Descent expands about (640,-145), NOT image centre. t is current METRES/pixel at the mark; H=C*t. Desired travel along (a,b,+Z) is (ga-A*t,.865*B*t-gb,gh-H). Generic apparent tip relation gh=.145. These are calibrated pad/part relations, not absolute elevations or literal TCP offsets. With a labelled finish, desired travel = sighting-to-finish travel MINUS final-minus-goal error. Thus ga=A*t+desired_a, gb=.865*B*t-desired_b, gh=H+desired_z. A common scale error changes all three; don't change independent seating offsets to absorb it.\n\nFor uncapped paired_transfer dest_view=0, t=(computed_db+gb)/(.865*B); cross-check (ga-computed_da)/A away from A=0. Project computed PLANAR travel onto a,b. With dest_view=3 it includes HALF THE SIDE SPAN: don't invert as if the match were the midpoint. Anchor the measured sighting z and uncapped down_at_anchor_mm=1000*(H-gh). Remaining mm = down_at_anchor_mm-1000*(anchor_z-current_z); credit measured fall once. A stage cap or reserve isn't an anchor. One paired range agreed within 4 mm over 139 mm with parallax; elsewhere paired DIMM estimates differed by 20 mm with almost no fall. Two paired fits aren't independent.\n\nSame-point parallax, unchanged yaw: P,Q=A_old,.865*B_old; L=A-P, M=.865*B-Q. Include EVERY intervening translation. ma,mb are measured travel along a,b. dt=(2*dz-mb/.865)/1985, f=ma-P*dt, g=-mb-Q*dt. Current t=(L*f+M*g)/(L*L+M*M); old t=t-dt. Compare f/L and g/M when resolved by converting to complete remaining depths 1000*(C*t-gh). Reread both boundaries; check identity, travel and yaw. One-pixel sensitivity grows roughly as hypot(t,t-dt)/abs(pixel shift). Small residual or channel agreement doesn't establish absolute accuracy. Turns moved centred marks several to 23 pixels. Model approximate (201 pixels predicted versus 212 observed once). A horizontal face shares H, NOT t: t_aim=H/C_aim. Don't transfer H between wire, rail, rim, socket, sidewall and top face. Predict t1=t0+dt, A1=(A0*t0+ma)/t1, B1=(B0*t0-mb/.865)/t1; check predicted columns AND rows against actual silhouettes. Prefer stable same-point fits and independent same-face checks. Long travel from a tiny ambiguous mark isn't necessarily best. If last fit fails use best supported carried range, not zero. metric_route accepts an anchor.\n\nCPU FAN: follow the concentric wire guard to the raised screw at its centre. Sight the centre of the screw head's TOP face. In WRIST, trace its rim and bisect the left/right and upper/lower boundaries before rounding. Exclude the shaft visible behind the head, the driver recess highlights, the crossing wires and the corner fasteners. Keep the supplied yaw and opening; the circular rim gives no yaw cue. At the goal the working pads flank the screw with roughly equal gaps, centred fore-aft as well as along the jaws. Both tips must be below the top and clear of the wire under each tip. Seeing the head through the gap establishes neither equal spacing nor depth.\n\nDecision one: save the fixed SIDE pixel of the centre of the raised head while it is exposed. That ray is still usable after a finger hides the screw; the fan and SIDE camera must both remain stationary. Save a full WRIST head sighting and its pose too, if available. Use paired_transfer part=1 for the coarse arrival, lifting to the supplied clearance before travelling sideways if below it. A match on another fastener with the fan centre as SIDE destination is useful for reacquisition, NOT a range to the head. Preserve yaw. At measured arrival, before trimming, save the head outline, its midpoint and the pose. Inspect the two working ends in SIDE as well as the gap in WRIST.\n\nFan parallax: save the top-face rim midpoint before the trim and read it again at unchanged yaw. Use the measured translation between those two exposures, including both horizontal components. For raw 150 use L*t \u2248 1.07*ma + .02*mb \u2212 (P\u221211)*dt and V*t \u2248 \u2212.03*ma \u2212 1.08*mb/.865 \u2212 (B_old+9)*dt, where L=A\u2212P and V=B\u2212B_old are native-pixel shifts. Fit one current t, weighting the two squared residuals by their native-pixel pick variances. These rounded coefficients correct image MOTION only. Comparing L*t_label and V*t_label with the former numerators at t_label=(.140+labelled_remaining_m)/C showed a row shortfall on resolved descents; the column discrepancy depended on signed jaw travel as well as expansion. In particular, a negative jaw trim can nearly cancel the column expansion. Don't divide by that small shift or apply a fixed correction in mm to the resulting depth. Use the ordinary A,B,C to project the fitted plane back to the pads.\n\nFan appearance at raw 150, native full WRIST: a small head can be ABOVE the magenta crop even after transfer. In wider views much of the outer circle and the two near mountings are exposed. With the outer hoop roughly 350\u2013365 columns wide the tested head was about 30\u201336 columns wide; its row could be above the pad crown or near crown level. A smaller guard image could already put the head between the fingers. Search the full frame and use size and occlusion separately: a fore-aft trim changes the latter without a vertical approach.\n\nIn a useful close sighting the exposed screw face is about 40\u201345 native columns wide on the tested assembly. The side arcs can disappear behind the fingers while the near arcs are readable through the gap. A verified jaw-parallel width W mm on the HEAD plane spanning w columns gives H_mm=C*W/w at its actual row; the complete remainder at raw 150 is H_mm\u2212140. Around this appearance a 10 mm span subtends roughly 48\u201352 columns. One column of width error on a 42-column face can cost about 4 mm of depth. Do not assign every screw the same diameter, infer depth from head row, or use width along a crossing wire as head width.\n\nUse the wire to identify the central screw and to check what is under each fingertip, not to measure range. Pressing down the outer hoop changes its relation to the screw without changing the required grasp. Neither a nominal hoop radius nor a nominal head-to-wire height belongs in the stage, finish or backup.\n\nDecision two: use fan_rim_finish, stage=1, on the head. Use its registered plane H for the clearance trim as well as the descent. Take the largest readable, lane-clear fall that stops 3 mm short of the NEAR end of the head-range interval. With a sharp two-camera match and a 2\u20133 mm range uncertainty (one sigma), this means about 7\u20139 mm short of the estimated grasp, not a fall of 7\u20139 mm. The 3 mm is a stand-off for staging, not the insertion depth. The interval covers pick sensitivity and residual registration error; increase it for actual ambiguity. Set unc_mm=0 for the skill's own uncertainty on a clean match. Do not supply the uncertainty of a wire ruler for a head measurement.\n\nCheck both physical pad paths over that interval. To choose the closest readable endpoint, give the skill a rectangle of acceptable head-CENTRE positions in full WRIST, normally in the gap. Inset it from the observed silhouettes by the projected half-width and half-height of the larger rim plus pick/projection margin. The skill forecasts the centre after its own trim and candidate fall at both scale bounds. A rectangle above the crowns also works if the deeper gap is unavailable. The outer wire need not remain visible. Use fall_cap_mm=0 if the physical lanes and motion bounds are verified through the proposed near-bound approach; otherwise give the actual stricter path limit. Do not estimate a customary fall to use as a cap. If omitting the rectangle, verify rim readability over the range interval yourself. At raw 150 the forecast column and row are 651+[(A\u221211)t+1.07ma+.02mb]/t\u2032 and \u2212154+[(B+9)t\u2212.03ma\u22121.08mb/.865]/t\u2032, with t\u2032=t+dt. Visibility is not evidence of physical clearance.\n\nGrasp reference: seek the midpoint BETWEEN the opposed working faces at the height where the head would be held, not the midpoint of two visible white blobs. At raw 150 use the apparent seat (ga,gb,gh)=(35.1,56.5,140) mm. With label plane H=140+labelled_down_mm, A*H/C+required_a and .865*B*H/C\u2212required_b give these approximate pooled lateral registrations; the fore-aft registration varies by about 2 mm across teachings. Keep one seat, not a board-dependent adjustment. Its WRIST projection solves A*t=ga, .865*B*t=gb, C*t=gh: approximately native (842,230), t\u22480.174 mm/pixel. This is a point fixed to the open pads and camera, NOT a fan location. The visible working edges should bracket the head there, with the tips extending past its top but not resting on wire. At another opening use (35.0,56.2,139.3) mm provisionally and inspect the actual gap. A head at the right pixel but at the wrong scale can still be well outside grasping depth.\n\nRegister the absolute SIDE head sighting before using it. Match the centre of the raised top face, not the intersection of wires underneath. Use its exposed SIDE pixel from this trial and its CURRENT WRIST ray and TCP. At raw 150 the nib-camera intersection, expressed as an apparent WRIST plane H0, ran short of the labelled grasp plane on all three boards. With head-alone sightings the shortfall was about 13\u201315 mm in the wider images and 11.6\u201312.9 mm in the close images, including after bending the wire. The wide result with a pad reference was a different measurement. This identifies an effective registration of the absolute head-ray channel to the pad model, not a physical screw dimension or a uniquely determined TCP offset. In mm, use Hside=H0+12.25+1.75*s, where s goes linearly from 0 to 1 as measured H0/C goes from .185 to .215 mm/native pixel, clamped outside. This interpolates the two observed scales; the decision number does not select the calibration. Apply it once, before projecting XY, forming an interval, or comparing with head motion. Do not change gh, the measured travel or the motion fit to compensate.\n\nIf using a RELATIVE SIDE sighting, the reference is the midpoint between both opposed working faces at the head-gripping band just inside the tips. The difference of head and reference pixels cancels common image registration: do not add the absolute-ray offset to this reading. Specify which measured pose the reference belongs to. The close SIDE silhouettes often overlap so only the near pad is identifiable. In that case use pad_u=pad_v=\u22121 and the saved head alone; do not guess the hidden pad or charge its uncertainty to the exposed head pixel.\n\nDecision three: call fan_rim_finish with stage=0. Reread the top-face midpoint, using the measured displacement from its pre-trim sighting, including signed XY. The corrected head-alone SIDE range is the anchor when the correspondence is sound. The two-WRIST motion reading measures the same plane but scattered by several mm in either direction; the largest deviations occurred even with an identifiable head. Weight it by resolved pixel shift, pick errors and fit residual. For a compatible raw-150 absolute match, allow motion to refine the anchor by at most 1.5 mm. This bounds the influence of motion, not the possible error of a bad SIDE match. On gross disagreement recheck both face outlines, SIDE identity, yaw and travel; omit an unsupported reading. If the absolute match is unavailable, use resolved head motion, a supported relative reading or a current head-plane measurement. A carried range must come from a complete measurement on this screw, transported by measured dz once; neither the stage reserve nor a transfer on a lower feature supplies it.\n\nThe current WRIST head ray carries the centring correction. At the selected H use da=ga\u2212A*H/C, db=.865*B*H/C\u2212gb, and net down=H\u2212gh, with no terminal reserve. Check the resulting gaps on BOTH sides and the wire under both tips. Hold XY only for a verified lane; otherwise retract vertically to clearance, trim there and descend vertically by the lift plus the net remainder. Leave the jaws open and declare DONE at the estimated grasp pose, not at a cap, refusal or guard zero.\n\nCPU LEVER: follow the straight shaft from its pivot to the hooked free end. Keep the tool vertical, looking along the shaft with the socket frame on the right in WRIST. Preserve the supplied side and yaw unless the straight shaft or frame edge resolves a small direction error at clearance. The diagonal is not a yaw reference. The working surface is the rounded triangular block offset on the nearer finger's end face, just behind its ribbed pad. Fit that block between the diagonal wire and the frame; do not centre the pad on the wire, pinch, press down or push outward.\n\nSight the outer elbow, not the gap itself. Trace both outlines where the diagonal rounds back toward the shaft. Bisect the wire thickness at the turn farthest from the frame; use the same centreline extremum in both images. Inspect the approach to AND return from the turn to locate its row. A highlight, shaft junction, last pixel above a finger, or intersection with the magenta crop border is not that point. Use full WRIST, including above the crop. For coarse arrival, match the elbow in SIDE and WRIST with paired_transfer part=5, dest_view=0. If it is hidden, match a distinctive common mark such as a plated hole in both views and use the SIDE elbow as dest_view=1. That transfers position approximately; the reference plane does not measure wire height. The coarse elbow relation (.0367,.0497,.1405) m is for transfer, not seating.\n\nAt measured arrival, check the nearer finger's block against both sides of the triangular gap and check the other finger's lane. Before trimming, save the pose, the outer wire extremum and its pick interval. On the matching load plate, read and save the column AND row of each far inner window corner. Use lever_elbow_finish in stage mode. Aim for a row-corrected opening span 845*E near 168 native pixels if the turn and corners will remain readable. For the window ruler alone the change to that scale calls for a fall of 37.25*(1/E_now\u2212845/168) mm; the ruler's registration offset cancels in this difference. Use the estimated elbow plane for any resolved clearance trim. A block lane already verified over the scale interval needs no speculative trim.\n\nChoose stage_last_v from the full WRIST silhouettes: it is the last readable row over the forecast columns of the turn and both far corners. Leave room for wire thickness, the return arc, the rounded corners and several pixels of projection error. Set stage_cap_mm from the verified physical lanes and bounds, not from a usual stage length. The skill checks the predicted picks after trim and fall over a plane interval. A smaller but readable image is preferable to losing the return behind the finger. On a different plate use an independently ranged elbow and metric_route, or cpu_readable_stage for a visibility-limited vertical stage. If already at close scale, do not force another fall to create a baseline: use a supported current measurement or one carried from the approach. Reread at the actual endpoint of any stage.\n\nElbow parallax: use the same outer centreline extremum at unchanged orientation and the entire measured translation, not just the commanded vertical leg. In jaw coordinates let ma,mb be horizontal translation, dt=(2*dz\u2212mb/.865)/1985, P=A_old, B0=B_old, L=A\u2212P and V=B\u2212B0. Fit L*t \u2248 1.055*ma\u2212(P\u221213)*dt and V*t \u2248 \u2212mb/.865\u2212(B0+4)*dt with t in metres/native pixel. These flow coefficients came from comparing observed shifts at labelled scales over signed trims and descents. The expansion origin near (653,\u2212149) and jaw-translation gain are for image MOTION; keep the ordinary A,B,C for locating the block. The variable-baseline finishes do not support changing these coefficients as a function of the fall.\n\nLocate the minimum column of the smooth wire centreline. Estimate its row from the change of tangent, not the first pixel attaining the minimum. Several rows can give essentially the same column. Allow about three extra native pixels of row uncertainty for matching that tangent between scales; allow more if the return arc is clipped. If the extremum itself is hidden, don't substitute the last visible wire pixel.\n\nOpening 227, wide WRIST appearance: much of the lid and a long straight length of lever are exposed. The bend may be near the frame top, well ABOVE the magenta rectangle. The matching far opening can be only about 100 native columns wide, not always 116\u2013122. The older narrow spread of labelled ranges at these sightings was a consequence of how clearance was set, not the precision of recognizing this appearance. A two-pixel span error at a 100-column opening is about 2% of the whole apparent plane distance. Use the traced span at its actual two rows.\n\nAt the larger socket scales, the diagonal crosses the magenta border, the turn is above the nearer finger, and the return runs toward or behind its crown. Most of the lid can be hidden with far inner spans varying from roughly 147 to 170 native columns. The turn can be at almost the same row throughout that change. Its row and the visible length of return are useful for forecasting occlusion, not for assigning a finish distance. Measure the scale even when this looks like a familiar close view.\n\nJudge the stage by whether the bend, window and both finger lanes are readable at the measured endpoint, not by whether the fall met a planned length. A clipped bend before the stage supplies no bend-motion measurement afterward. In that case pay particular attention to the window: a one-look error in its scale affects the entire approach and both lateral trims. If the magenta line crosses a corner, extend the straight material edges from off the line; do not sight the overlay as the far edge. Keep a supported elbow range from an earlier look as a check.\n\nOne-pixel changes in the older pick matter as well as changes in the current pick. Opposite rereads change a single channel's range by about 1000*C*(t+abs(t\u2212dt))/abs(shift) mm. For t near .00021 m/pixel, old t near .00031, and shifts of 55 columns and 100 rows, these changes are about 8 and 4 mm respectively. Read both boundaries of the turn before assigning either uncertainty.\n\nWindow ruler for the rectangular load plate with a screw centred beyond its far edge: measure the OPENING, not the whole plate, processor lid or dark stripe within the opening. Extend each straight inner side edge to the straight far inner edge across its rounded corner. At each virtual intersection form p=A/C and q=.865*B/C using its own row. Set E=hypot(p_right\u2212p_left,q_right\u2212q_left). On this profile use H_window_mm=37.25/E\u22124.8. This is an effective conversion to the apparent elbow plane, not the physical width of the processor. Its slope is estimated by comparing measured vertical travel with the change in 1/E between views of the same opening. Its offset registers the resulting scale to the close elbow measurements. A single width divided by E can agree at close scale yet understate the change in distance as the opening gets smaller. Apply the conversion to the window channel only, before comparison with elbow motion or projection of a trim.\n\nS=845*E compares opening spans across rows and small edge slopes. At raw 227 the window-only net descent in mm is 37.25*845/S\u22124.8\u2212143.8. Check transport: 37.25*(1/E_old\u22121/E_now) should agree with the measured fall in mm within the pick errors of BOTH spans. A two-column error in a 100-column opening costs roughly 2% of the whole ruler plane, not 2% of the remainder. Do not solve for a new width from one noisy difference or treat the old and new readings as independent calibrations. On disagreement reread the straight edges, elbow tangent and measured motion. Omit the ruler for a different plate, a clipped span or edges that cannot be traced.\n\nAt raw opening 227 use one outer-turn to block registration, (ga,gb,gh)=(.0373,.0531,.1438) m. Allow roughly 2 mm of systematic seating uncertainty on a similar hook, in addition to range and pick uncertainty. The outline of the return helps locate the tangent but does not establish how far down the block seats: do not select a height by whether the return is transverse or slanting. When the matching far edge is resolved, with s=(q_right\u2212q_left)/(p_right\u2212p_left), add \u221212*h mm to ga and +7*h mm to gb, h=s+.018 bounded to \u00b1.055. This registers the block to the direction of the hook; it is not a yaw command. Without that direction evidence use the pooled XY relation. At another almost-closed opening retain (.0375,.0533,.1447) provisionally; raw counts do not measure gap width.\n\nAt the supported elbow scale t, trim da=ga\u2212A*t along the jaw axis and db=.865*B*t\u2212gb along its horizontal +90 degree perpendicular. Descend a net D=C*t\u2212gh. A revised depth changes both trims, by (\u2212A,.865*B)*dD/C. Check both the block and the opposite finger at the revised lane.\n\nFor the finish, call lever_elbow_finish with stage_cap_mm=0. Supply the paired elbow readings, measured translation and the current far-window corners when supported. A short baseline with small native shifts may give little range information even if its residual is small. Weight a resolved flow by its actual sensitivity; use the verified current matching window if flow is unresolved. Use \u22121 for unsupported picks. If both range readings are lost, carry the best supported complete elbow range from this trial, crediting measured fall once; never pass a reserve as fallback_mm. Authorize XY only from a visible current extremum with verified retraction, clearance sweep and revised vertical lane. Otherwise hold the verified lane. After any lift the final vertical leg is the lift PLUS the net remainder. A refusal, guard zero or partial route is not seating. Finish at the estimated seat and declare DONE without pinching, pressing or moving the lever outward.\n\nGRAPHICS CARD: follow the card to the fixed metal plate carrying its display connectors. From the connector side, trace the straight outer lip of the bent mounting flange to its two ends. The screw notch can be on either side; it identifies the flange but is not the aim. Seat one open working pad just beyond each end of the lip, with the tips below the lip, not on opposite faces of the long PCB. Preserve the supplied connector-facing yaw. A slope of the rolled lip in WRIST is not evidence that the tool needs turning.\n\nTransfer at clearance. If the flange is outside full WRIST, use paired_transfer part=4, dest_view=1 with the same identifiable point in WRIST and SIDE. Choose the SIDE destination on the reference plane: the lip for a reference at flange height, the bracket footprint for a low reference such as a plated hole or a support-surface mark. This locates the bracket for reacquisition; a low reference does not measure lip height. Check measured arrival and look outside the crop.\n\nSave the flange sighting and measured pose before the transfer if the flange is visible, and again at arrival BEFORE trimming. Use full WRIST. Fit the straight lower material boundary through its long central portion and intersect it with the two end outlines. On a bead, exclude both the highlight and the rail that turns back along the card. If a finger hides one end, save the exposed end AND a second point on the visible straight boundary. This still gives a line for ranging; the occlusion is not an end for measuring width. Check a vertical working-pad lane beyond each actual end.\n\nUse flange_span_stage at the measured arrival. Supply a plane measured on this flange, or use the qualified bead span. A bent lip can subtend 75\u201385 native columns in a small image and 100\u2013110 in a larger one. Its row relative to a pad crown depends strongly on fore-aft trim. Set the fall cap by forecasting BOTH ends through the clearance trim and vertical fall over the scale interval, with margin from silhouettes. The stage uses at most four fifths of the available approach at the near bound. This is a planning margin, not a finish measurement. If the projected line-normal motion is small, look also at the projected COLUMN motion of an identifiable end. A necessary jaw-direction trim can give a good baseline even when the line moves little normal to itself. Do not manufacture a trim. If already close, use a readable sighting from earlier on the approach, or a verified vertical lift if needed for parallax and within bounds.\n\nIdentify a flat punched lug by its broad flat face, open side notch, punch toward the solid end and thin folded edge. Distinguish the width of the METAL FACE from the length of the narrow bright segment below it. To check scale on the matching single-slot outline, extend the two parallel outer sides of the face past the notch and corner radii to the same transverse station on the face near the fold. Read the two virtual intersections at their own rows. The complete face is about 20 mm across in the apparent-plane model; allow at least 0.8 mm width uncertainty plus several native pixels for the two side picks. Use H_mm \u2248 20/E with the rectified separation E, not a fixed distance assigned to a close-looking lug. This is a coarse check or backup for the matching outline, particularly when a recovery transfer gives only one clear look. The bright fold can start well INBOARD of the outer side and is not a 20 mm ruler. Do not apply the face width to a different stamping or a face on another plane.\n\nRange from the measured translation between sightings, in time order, at unchanged orientation. Let ma,mb be its horizontal components along a,b; dt=(2*dz\u2212mb/.865)/1985. Fit B0=p*A0+k to the earlier lower edge. At the two current ends, n_i=B_i\u2212p*A_i\u2212k. The line gives H=N*sum(C_i\u00b2)/sum(C_i*n_i). At opening 76 on a rounded bead use N=\u22121.055*mb/.865\u2212(p\u2212.025)*ma\u2212(k+4+12*p)*dt. On the punched thin fold use N=\u22121.04*mb/.865\u22121.05*p*ma\u2212(k+4+12*p)*dt. For an unresolved profile or other opening use N=\u2212mb/.865\u2212p*ma\u2212(k+4+12*p)*dt. The signed trim terms matter: a positive b trim can cancel the row motion of descent. Neither the length of the fall nor the amount of it still visible in SIDE is a scale factor.\n\nAlso measure motion ALONG the line when a physical end can be matched. For the identifiable bead or punched fold at raw 76, an end that moves L native columns from old coordinate P=A_old gives L*H/C \u2248 1.05*ma\u2212(P\u22126)*dt. This follows the translation of a material end, not the change in length of a bright stripe. The jaw gain and expansion origin approximate the relation between signed travel and column shift at the registered lip scale. Average the equations for the two ends when both match; use just the exposed end if only that one matches. Check the end residuals separately. When a large jaw trim exposes a previously hidden flange, don't estimate its depth by eye from the now-centred image: the exposed corner may have moved many tens of columns and can provide the better range.\n\nUse the better resolved motion, not necessarily the longer baseline in metres. A one-pixel error in normal displacement changes H by order H/|n|; in an end's column displacement it costs order H/|L|. An earlier intercept error is shared by both ends, and an end near the adjoining bend is less sharply located in column than the middle of the lip is in row. Allow several millimetres of plane uncertainty even with a readable baseline. Compare the normal, column and width planes at the SAME current height. If they disagree substantially, reread the material outlines and measured total motion, and omit a mismatched end or ruler. Do not resolve disagreement by changing the insertion with clearance, board direction or lip slope.\n\nCheck that C_i*N/H_line reproduces each measured normal displacement and that the measured motion transports the earlier end span to the current span within the end-pick uncertainty. A one-row change of the current line changes H_line by about H_line/|n|, not the small remaining fall divided by |n|. Reread both frames: an earlier intercept error affects both ends together. On the rounded tab, sighting the bend behind the bead instead of the bead end can add more than ten columns to the span even though the line itself looks convincing.\n\nAt the two ends set r_i=A_i/C_i, q_i=.865*B_i/C_i and E=hypot(r2\u2212r1,q2\u2212q1). For the matching bent tab, measure the end outlines AT the straight lower boundary of the rounded bead. The effective separation W=H_mm*E is about 19.9 mm pooled; allow at least 0.6 mm of part and outline variation, besides the pixel error. It is not a bracket specification. A short pick at the solid end makes the plane too long; including the adjoining bend makes it too short. Use W/E at the actual two rows for both a stage ruler and a finish check. Prefer a separation independently established on the actual lip.\n\nReread the span at the final sighting. Compare W/E_now with W/E_old plus the measured signed dz in mm. These share one ruler; agreement does not remove its calibration uncertainty. On a clean bead supply the supported span_mm to flange_line_finish even if line-normal flow alone is weak. For a thin fold normally pass zero: the straight bright segment is not the whole punched face. A measured plane of the lug itself, or the whole-face estimate on a matching outline, can be supplied separately as backup_plane_mm. This is CURRENT H, not H\u2212gh, not a range to the bracket foot and not the reserve from the stage.\n\nRegister the pads to the metric midpoint of the lower lip. At raw 76 use the coarse relations in flange_span_stage for staging. For finishing use (ga,gb,gh)=(35.3,64.5,133) mm on the rounded bead and (34,65,137.5) mm on the thin punched fold. These pooled relations use ordinary A,B,C, not the shifted column used to estimate motion. They come from projecting the two ends at the seating scale, then comparing their metric midpoint with the open working pads. Similar bead outlines do not support a finer grasp-depth class. Allow roughly 2\u20133 mm of lateral seating variation and several mm of depth uncertainty; check each pad against its own end. The tips sit about 12 mm or 7\u20138 mm, respectively, below the apparent tip reference, not that far into solid metal. For unresolved shape at 76 use (36,64.5,135.5) mm provisionally; at an untested opening use (38,65,133) mm provisionally.\n\nKeep BOTH physical ends for centring even when one supplied most of the range evidence. At each current end set t_i=H/C_i. The metric midpoint calls for da=ga\u2212mean(A_i*t_i) along the horizontal jaw axis a and db=mean(.865*B_i*t_i)\u2212gb along b. Base XY trim is a*da+b*db; the full net fall from this sighting is H\u2212gh. Recompute all three whenever H changes. Check each working edge against its own end over plausible plane and pick errors. Metal visible through the gap proves neither equal end clearance nor seating depth.\n\nUse flange_line_finish with the two actual CURRENT ends for centring. Give old_ends=2 if both earlier picks are corresponding physical ends, 1 for only the left, \u22121 for only the right, 0 for two points on the same old straight line but no corresponding end. Order each trace left to right. If there is no old line, omit all four old picks with \u22121 and use a supported current ruler or plane. A measured lift or a level recovery shift can supply parallax too. Check the measured arrival, retraction, clearance sweep and both revised vertical lanes before authorizing XY; use trim_cap_mm=0 for a verified vertical-only lane. Descend by the lift PLUS the full net fall, with no terminal reserve. If the current ends are lost, metric_route phase=2 can carry a supported complete lip range from its measured sighting, crediting subsequent fall once. A guard zero, refusal or partial route is not seating. Declare DONE at the estimated seat without closing or pulling.\n\nCONNECTOR: Follow the leads from the sleeve to where they enter moulded openings. The target is the rigid plug body around those openings, not the sleeve, an adjacent empty socket or the fixed header underneath. Identify it by that junction, not by colour. Keep the supplied wire-side yaw and jaw opening; unequal pad silhouettes are not evidence to turn. For coarse transfer, match the same housing point in WRIST and SIDE. If the housing is outside WRIST, paired_transfer part=3, dest_view=1 can use the same plated-hole centre in both views and the plug as the SIDE destination. That projection is for reacquisition at clearance, not plug height or final centring.\n\nAt measured arrival, save the TCP pose and plug readings BEFORE any trim. Use full WRIST, including the strip above the magenta rectangle. On the two-mouth moulding, intersect the upper plastic rim with the OUTSIDE wall of each outside aperture. Record both intersections, left to right; neither is the first coloured pixel of a lead. On a dark body also record a sharp corner of the flat land behind the exits. Check a vertical working lane on each side of the body, clear of the sleeve, latches and capacitors.\n\nFor the matching small two-mouth moulding, form E=hypot(\u0394(A/C),\u0394(.865*B/C)) between the two upper outer rim intersections. The effective width H_mm*E clusters near 4.5 mm in the larger, well-resolved images; the smaller images have appreciably more pick scatter. Use H_mm\u22484.5/E as a scale check at EACH sighting, at its own rows. One column on a 15-column span changes H by about 7%; one on a 22-column span by about 5%. Prefer an actual scale measured on this plug. A hole-to-plug transfer does not measure housing range. On a different moulding do not assume the same width.\n\nPlan decision two for a measurable change in the image, not a particular fall. On the matching plug, aim for about 23\u201325 native columns between the outer rim picks; 19\u201323 already works if the rigid corners have moved substantially. Use plug_readable_stage with the current plug plane and an uncertainty that covers the scale evidence. The supplied transfer-based planes in the variable-clearance series ran about 4\u20135% short against the rim labels; this did not recur uniformly across placements. Do not apply a universal gain to SIDE range. Check the scale against the actual plug, trim at clearance, and limit the vertical stage by the near bound, visibility and both pad lanes. If the plug is already large and close, do not spend a decision on a millimetric fall to hit a span target: use a resolved unchanged-yaw baseline from transfer, or obtain a more distant readable sighting by a verified vertical lift and range over the measured motion back toward the plug. Keep the best independent plug scale if useful parallax is unavailable.\n\nRead the visibility window from the actual full WRIST silhouettes. It has two useful parts: a broad strip ABOVE the pad crowns, and a narrower window extending down BETWEEN the pads. For the upper strip, choose left and right limits over clear image and a bottom row with margin above the first occluding outline anywhere in that strip. For the deeper window, inspect the silhouettes down to its bottom row. Leave room around each rim pick in both windows. A rim left of the inner gap is still readable above the left pad. Extending the gap's left boundary all the way to the frame top can reject every stage even when the plug is plainly visible. Conversely, don't extend the broad upper strip down through a pad. Check both projected corners over the plane interval against the union of the verified windows. Visibility does not certify physical clearance. Measure the actual motion and reread the rims on arrival; neither a predicted span nor an unexecuted stage supplies a finish range.\n\nRange by motion of the rigid plastic, at unchanged orientation. Use the entire MEASURED translation between rim readings, including the level trim. Put P=A_old, B0=B_old, L=A\u2212P, V=B\u2212B0, dt=(2*dz\u2212mb/.865)/1985. For the resolved upper aperture pair at raw 144 use the flow calibration L*t \u2248 ma\u2212(P\u22128)*dt and V*t \u2248 \u22121.055*mb/.865\u2212(B0+8)*dt. These are corrections to image MOTION, not to the pixel coordinates to pick. Fit a common H, substituting H/C_i for t at each intersection and weighting the column and row equations by their native-pixel pick variances. Net down is H\u2212.137 m; don't add the former 1.3 mm correction to this calibrated depth.\n\nReason for the change: at the labelled plane, t=(.137+true_remaining_m)/C. Comparing L*t and V*t with the nominal motion numerators over the paired-mouth readings shows that the nominal expansion usually overstates the column numerator and understates the row numerator on descent. The row shortfall grows when negative b travel assists the downward image motion. The small origin and signed translation corrections approximate these pooled discrepancies. A row-dominated fit can otherwise be short even with two mutually consistent rim matches. Don't change insertion depth by board angle or add a fixed fall to all finishes. Retain the ordinary same-plane fit for separately tracked land corners; the aperture calibration has not been established for them.\n\nCheck transport of each plastic intersection separately. Opposite one-pixel rereads in old and new frames change one channel's depth by about 1000*C*(abs(t_old)+abs(t))/abs(native shift) mm. It is the resolved shift after trim, not the fall length alone, that determines conditioning. Errors at the two ends of a blurry rim are correlated. For a short or partly cancelled baseline, check the current span scale and any range carried from a better plug sighting, crediting measured vertical motion once. Use the better supported measurement on fit failure; do not extrapolate a correction per millimetre fallen. Discard a match that has changed from plastic to lead or sleeve.\n\nAppearance at raw 144, native full WRIST. In the far views of the small light two-mouth body the whole moulding is only about 25\u201332 columns across and the picked outer mouth intersections about 14\u201316 apart. The plug is well above the white crowns, usually entirely above the crop; its back can be cut by the FRAME top, with just the short wires and sleeve pointing towards the crop. At that scale, mouth rows ranged from about 9 to 52. A fore-aft trim can move the sleeve across the magenta line without bringing the pads any closer vertically.\n\nIn intermediate views the back of the housing is INSIDE the crop, the mouth is roughly 48\u201364 rows below its top, just above the crowns, and the sleeve projects down into the gap. The body looks roughly 36\u201345 columns wide. Outer aperture picks around 19\u201323 columns apart and this overlap occurred with 36\u201365 mm remaining. The 43\u201348 mm views and the 53\u201365 mm views have nearly the same mouth row. For perspective, 5 mm of verified jaw-parallel span on the mouth plane would subtend about 23\u201324 native columns at 36\u201348 mm and 21\u201322 at 53\u201365 mm, versus about 17 in the far appearance. Use C at the actual row.\n\nIn closer views the whole body at the mouths is roughly 40\u201350 columns wide. With its back crossing the crop top and mouths 10\u201330 rows inside, well above the crowns, labels were about 32\u201335 mm. With the mouths 35\u201350 rows inside, labels spanned 21\u201331 mm. Beside the inner corner of the left pad, with mouths nearly level with its crown, labels included 24\u201329 mm. A verified 5 mm span there subtends about 25\u201327 columns. These views overlap the intermediate ones in both position and apparent width. For a verified jaw-parallel width W mm spanning w columns use R_mm\u2248C*W/w\u2212137; don't confuse the aperture separation with the whole body width, or use the sleeve as a ruler.\n\nThe stages generally delivered a readable pair, including at changing clearances. The calibrated rim-motion finish tracked the change of scale: height errors in the fixed-clearance series straddled zero, and in the variable-clearance examples the finishes were high by less than 3 mm. Similar final mouth scales after different falls did not give a reproducible error per unit fall. Keep the depth equations and seating relation; neither the planned stage reserve nor a repeated estimate from mouth row is a measurement. Small differences between taught heights do not warrant changing insertion. The more repeatable miss was horizontal: in both square-board series the clearance trim went too far toward negative b, leaving several millimetres of positive b travel still needed, and the old finish typically supplied too little of it. The turned-board series did not need that whole correction. Use a pooled rim-to-pad registration, not a board-angle switch.\n\nOn the dark moulding the exposed rectangular body is roughly 50\u201360 pixels wide. In the two close views the land behind the leads was visible just above the left white fingertip, the lead exits nearly level with its crown, and the dark sleeve ran down alongside the pad, obscuring the near outline. That combination of scale AND overlap corresponded to 21.5\u201323.6 mm down: about 23 mm, allowing several mm for rereading. Fits calling for 37\u201338 mm there were refused; two apparently agreeing picks on the sleeve/body boundary did not establish a plane. When this check fails, reread a rigid exposed intersection, excluding the empty socket, wire ends and sleeve. If the intersection is lost, use a supported range to the plug carried from its measured sighting height, or the matching scaled body appearance when that is the better evidence. Do not average a false correspondence into it or choose a depth just because the plastic is dark.\n\nRegister the raw-144 pads to the metric midpoint of the two OUTER upper mouth corners. Use the same measured H for position and depth. In the aperture flow calibration, (A\u22128)*t changes by ma and (.865/1.055)*(B+8)*t changes by \u2212mb between readings. These coordinates let a pad registration measured at one scale carry to another without depending on the preceding trim or fall. At each corner use t=H/C. In metres the required trims are .0343\u2212mean((A\u22128)*t) and mean((.865/1.055)*(B+8)*t)\u2212.0509. These constants are for the shifted coordinates only. Back-projecting at the labelled scale and adding the required jaw travel to the first coordinate, or subtracting the required b travel from the second, gives similar constants before and after the stage within each placement. Close session centres span roughly 33\u201335 mm and 49\u201353 mm respectively. Pool across placements; there is no corresponding common change to jaw direction or seating depth. Do not use the nominal-flow plane plus a fixed increment for XY, or change the actual pixels picked to implement the coordinate shift.\n\nIf the paired-mouth geometry is not resolved, sight the midpoint between the sides of the flat PLASTIC land immediately behind the exits. For this land retain (ga,gb,gh)=(.0339,.0515,.137) m; on the dark body it is above the sleeve, not halfway down the visible bundle. Use the land relation provisionally for an untested opening. The height relation seats the open tips about 8 mm below the apparent tip reference, not 8 mm into solid plastic. Leave one working pad on each side without pinching or pulling.\n\nUse plug_plane_finish on the actual last sighting. Give old and current full-WRIST coordinates of the same plastic intersections, all measured base travel between them at unchanged orientation, and pick uncertainties for the poorer view. Order the readings by time; a verified lift can provide parallax too. Use check_mm=\u22121 for fit alone. Otherwise give the best independently supported complete CURRENT remainder. A matching rim width at its actual rows is a coarse visual backup when no better scale survives, not a precise clamp on motion of those same rims. Set half_range_mm=0 for backup only; use a positive half-range only for a genuinely independent interval allowing for feature and alignment uncertainty. Retain the scale-and-overlap check on the dark land. For false correspondence omit the old picks; current pair or land aim plus a supported current remainder suffices.\n\nUse the aperture coordinates for the paired-mouth midpoint, or ordinary ga\u2212A*t and .865*B*t\u2212gb for the single land midpoint. If a fit fails, discard its trim as well; project only at the scale actually used. Authorize XY only with verified retraction, level sweep and both revised vertical lanes. Set trim_cap_mm=0 for an independently verified vertical-only lane. Alternatively use metric_route phase=2 with a supported uncapped plug range anchored in this trial, crediting measured motion once. After any lift and level correction, descend vertically by the lift PLUS the net remainder. A guard zero, refusal or partial route isn't seating. Declare DONE at the full estimated approach with the jaws open.\n\nRAM: identify the installed module by its raised PCB, broad faces and two short ends. If two are installed, trace the one nearer the CPU fan, or nearer the socket with the fan removed. Aim halfway along that PCB's top edge. Keep the supplied opening and camera side: look lengthwise along the edge, with one working pad beside each broad face and the tips about 5\u201310 mm below the top, clear of the slot, clips and other stick. If both views already support that pose, declare DONE. An image slope is not itself a yaw error; correct yaw only from the stick's own metric direction at clearance and start new baselines after turning.\n\nBefore transfer, record both actual top ends in SIDE before the fingers hide them, every identifiable top end in full WRIST, and the measured pose. Follow the raised PCB, not the perforated white slot rail, black slot, latch, or lower edge of the green face. Match one top end across views for paired_transfer part=2: dest_view=4 with two WRIST ends, or 3 with the opposite SIDE end. This targets a midpoint in metres, not the average of two image pixels. If no WRIST end is identifiable, match a distinctive board mark, such as a plated hole identified by its relation to the socket, and use dest_view=1 for coarse arrival over the slot. A match on the board plane does not locate the copper in depth or establish mid-length. Verify the measured arrival, especially after a capped transfer.\n\nAt measured arrival, save the TCP and the selected top stripe BEFORE trimming. Bisect the narrow top surface at two well-separated exposed rows, including above the crop. Use the same boundary convention in all frames. A stripe cut off by a pad is not a short end. Also save any sharp material point on the top or broad face that can be tracked: a PCB corner, notch or corner of a marking fixed to the laminate. Its row motion supplies information missing from a featureless longitudinal line. Keep the pre-transfer full-frame picks and fixed SIDE end rays. Check the along-stick station and both pad paths; the tip reference in SIDE is the centre along the stick of each bottom working edge, not its lowest visible corner.\n\nUse ram_bank_stage for decision two even without a usable groove ruler. Supply the measured arrival and, when resolved, the pre-transfer line or material-point sighting with the entire measured translation. Aim for a reread scale of about 50 native columns per 10 mm of top-plane span at row 95. This is an image-scale target, not a distance below clearance. Choose fall_cap_mm by forecasting a readable stripe interval, any tracked point and an exposed row of both combs through the proposed trim and fall over the plane uncertainty. Verify both physical pad paths and motion bounds separately. A trace continuing above the crop can remain readable even if its lower part disappears. At this preterminal stage, trim at clearance if the displacement is resolved. If plausible planes disagree about the trim and the current lane is clear, stage vertically and measure again; don't create a sideways excursion for parallax. If already at readable close scale with supported station and range, finish instead of requesting a zero stage.\n\nDIMM line motion: fit A_old=p*B+k to the selected top. At each current pick form d_i=A_i\u2212p*B_i\u2212k. Use signed measured travel ma,mb along a,b and signed dz, all in the same length unit. Set dt=(2*dz\u2212mb/.865)/1985. At opening 166 use G=1.075, o=3 native columns; provisionally use G=1, o=0 otherwise. N=G*ma+p*mb/.865\u2212(k+o)*dt. Fit H=N*sum(C_i\u00b2)/sum(C_i*d_i) and compare EACH predicted C_i*N/H with its measured d_i. Comparing normal pixel displacement times labelled scale to signed translation and expansion gives the jaw gain and intercept correction. The gain multiplies signed jaw travel, not the vertical fall or the entire plane estimate. It contributes nothing on a purely vertical baseline. Do not apply the flow calibration to a groove width.\n\nUse actual full-WRIST rows in each exposure. The old material coordinate for current row B was (B*t+mb/.865)/(t\u2212dt), t=H/C. If it falls far outside the measured segment, old slope error matters more than a sharp-looking current line. Compare a baseline from before staging with one from before transfer when available. Prefer resolved normal displacement, consistent boundary picks and little extrapolation, not merely the longest path. A turn invalidates the baseline.\n\nUse scale and occlusion for different purposes. In a wide view the bank is narrow and the upper stripe can already extend from the frame top to a pad. In a larger view the PCB face and contact rows occupy more columns; the stripe may run down the gap or disappear behind a crown. The column, last visible row and amount of background between the pads all change with a level trim. None measures vertical approach. Trace the narrow laminate top beside the populated faces whether it looks brown, blue or nearly black.\n\nGroove ruler: on matching alternating four-channel geometry read the CENTRES of two homologous empty contact combs two pitches apart, at the SAME native row off the magenta overlay. Trace each comb to its channel; neither two lips of one groove nor a copper-to-comb span is the ruler. Prefer the middle of a strip where both centres are exposed. Check at a second clear row: g=C/[1280*(right_u\u2212left_u)] should agree within the width-pick uncertainty. Use the actual row for each reading. The module need not be between the combs to use their separation; bracketing matters if using their mean as the occupied-channel axis. Do not apply a nominal span to another socket just because it has four slots.\n\nOn the matching geometry use H_bank_mm=25.5*g\u221231.5, then down_mm=H_bank_mm\u2212137. The slope relates changes in rectified groove spacing to measured vertical motion; the intercept registers this lower-plane ruler to the PCB top. Neither is a DIMM height. Read the width anew even at a familiar-looking pose. A width uncertainty of e native columns contributes about 25.5*g*e/w mm, w=1280*(right_u\u2212left_u), in addition to common profile uncertainty of roughly 5\u20138 mm. Different pitch, different module projection above the channel or picking a wall instead of the centre can invalidate the conversion. In that case use the mounted PCB itself.\n\nFor a genuinely known width W mm on the copper plane itself, use R=C*W/w\u2212137. At row 95, 10 mm on that plane corresponds to about 34 columns in the wide look, 42\u201346 at intermediate range and 47\u201351 in the close looks. A column error on a six-column thickness can change R by nearly 30 mm. Don't infer a precise thickness or a 5 mm range uncertainty from that edge.\n\nKeep stage uncertainty out of the finish. A conservative stage can leave a smaller image than intended, particularly after transfer on a board-plane mark. At the actual final pose solve the displacement fit or read the ruler; don't use the planned reserve, a usual close-view number or a fraction of the measured fall. Conversely, do not lengthen a good groove range to compensate for a short line-only range. The visible bare PCB tops do not establish separate insertion classes. Allow several mm of variation in the effective seat and roughly 5\u201310 mm of plane uncertainty from line motion alone, more for poor picks or cancellation. Use one insertion relation, not different falls according to slot, board direction, colour or clearance.\n\nCompare H_bank at the current row with H_bank_old plus measured signed dz in mm. Weight compatible readings by width sensitivity while keeping the common profile uncertainty. Two widths that transport correctly verify the change in scale better than they verify absolute registration between top and grooves. On a verified matching profile keep that ruler as the anchor; let compatible PCB motion refine it, not displace it by the whole discrepancy. On disagreement recheck groove identities, module projection, stripe boundaries and measured motion. Omit a wrong ruler. Without a qualified ruler use resolved motion of the PCB. One column of normal-flow error costs of order H/|d_i| mm when H is in mm, not remaining_down/|d_i|. Errors at the two stripe rows share the old line and are correlated.\n\nUse SIDE ends for relative measurements. A direction check between back-projected ends cannot detect a common error in their absolute position relative to WRIST. Do not impose the unregistered absolute SIDE midpoint on the WRIST line as a second depth measurement. An independent check, when both working edges can be located, is their mean SIDE track relative to the top line between the two saved ends. Project the proposed level correction at the tip plane first; continue the vertical track to the top, then allow for insertion. On a mixed trim/fall remove the projected level displacement before scaling the vertical track. This uses a difference in the fixed image, not an assumed SIDE row-to-height conversion. Give it little weight if the projected track nearly parallels the stick or a hidden tip has to be guessed.\n\nPoint check: use a sharp material point on the same module. Its row over measured motion gives t=(\u2212mb/.865\u2212B_old*dt)/(B\u2212B_old), F=C*t. Verify the column equation (A\u2212A_old)*t\u2248G*ma\u2212(A_old+o)*dt as well; a short or nearly cancelled row shift is not a range. For a point on the TOP, H=F. A point farther down the broad face has a different F but is approximately in the same vertical plane. Write the current top as r=s*q+c, r=\u2212(A+o)/C, q=.865*B/C. For a flush face mark, H\u2248F*(r_mark\u2212s*q_mark)/c, NOT F. Allow for half the laminate thickness, pick error and extrapolation. A protruding chip corner, latch or adjacent slot is not a flush face mark. The conversion is weak for small |c|. ram_bank_stage accepts either type of point. With just an old WRIST top corner and a new top line, set c0=r_old\u2212s*q_old and check H=(G*ma\u2212s*mb+dz*c0)/(c0\u2212c); use the travel from that corner's exposure and check sensitivity to both picks. Transport a supported complete top range by subsequent measured dz once.\n\nMeasure the lengthwise station separately: a featureless line gives no position along itself. On the supported planes, the required b travel is the b travel to an identifiable reference PLUS the signed b displacement from that reference to the midpoint of the two actual PCB ends. Use the fixed SIDE camera fit to back-project both ends on the copper plane and the reference on its OWN plane before taking this difference. Do not use an absolute SIDE pixel midpoint or assume SIDE left means +b. With a saved WRIST top end the reference is that end, and the relative SIDE term is half the end-to-end span. With both WRIST ends, use both as the reference pair; the relative term vanishes. Transport each end separately: its current b coordinate relative to the wrist model is (H\u2212dz_i)*q_i\u2212mb_i, with dz_i, mb_i the total measured displacement from its sighting. Average in metres, then subtract gb. Check a distant transported midpoint against the actual working tips in SIDE; precision of the copper depth does not guarantee precision along the stick.\n\nResolve b travel independently of jaw travel. Compare the signed midpoint-to-reference displacement with the actual pad tracks, varying the reference plane, the working-edge picks and the PCB range. Don't call a station the midpoint merely because the top enters the wrist gap. If longitudinal evidence is inconclusive and the lane is verified near mid-length, use db=0, not a fixed offset. Holding b does not mean holding a. Before occlusion, corresponding ends of an exposed channel can provide a datum if their longitudinal relation to the actual PCB ends is visible. Sight the channel ends, not hinged latch tips. Save those ends in SIDE and a sharp key, contact-comb break or end on the same plane in WRIST and SIDE. Range the mark's plane F from its own parallax. Then db is F*q_mark\u2212gb plus the signed displacement from mark to channel-end mean, accounting for measured transport. Include a channel-midpoint to PCB-midpoint offset only if independently observed.\n\nFor a channel-plane check verify the occupied axis, not an assumed slot depth. If the stick stands in the channel exactly halfway between two homologous empty grooves, their mean at a common row locates that axis on the groove plane. Otherwise trace the occupied axis itself, or use a measured pitch offset only when channel order and spacing are unambiguous. Form c_slot=r_axis\u2212s*q using the same column convention as the top. Horizontal coincidence predicts F*c_slot\u2248H*c. Check another row and vary the centre and slope. A non-bracketing pair does not locate the occupied channel by its mean. Do not assign a motherboard hole to the groove plane. A 20 mm error on the reference plane at q=.6 gives 12 mm of station error before the SIDE difference. If channel registration is unresolved, use actual PCB ends for station.\n\nCheck a proposed db by projecting the datum back into the current wrist image: +b travel makes a stationary end move UP. At rows 350\u2013430, a 30-row error in the predicted station of an end on a close copper plane means roughly 8\u201310 mm along the stick, not a negligible pixel discrepancy (db/drow=H*.865*992.5/C\u00b2). Use F instead of H for a slot mark. If using a mark on a different plane from the ends, vary both plane estimates, not just the pixel picks. For a SIDE working-pad check, use the centres along the stick of BOTH bottom working edges. Project these on their own working-tip plane (R\u2212i above the copper, i\u22485\u201310 mm insertion); after a measured vertical fall S their tracks extend approximately another (R\u2212i)/S of the observed SIDE displacement to top height. A visible corner on the near side of a bevel need not be a working-edge centre. Use the full signed difference of the midpoints, not half of it.\n\nProject the top stripe at the metric pad station on the FINAL supported plane. At raw 166 use r=\u2212(A+3)/C, q=.865*B/C, r=s*q+c, gb=56 mm, gh=137 mm. The signed jaw travel is da=[38.6+H*c+s*(56+db)]/1.075, in mm with H and db in mm. This registers the pad centre in the same coordinates used for measured stripe motion. At another opening use ordinary r=\u2212A/C and da=37+H*c+s*(56+db) provisionally. Keep the coarse transfer registration for transfer. A larger supported H generally moves the transverse aim toward negative a as well as increasing the descent. Don't keep the trim from a discarded range.\n\nDistinguish an uncertainty in that aim from a command to stay put. A plane error \u0394H changes da by c*\u0394H/G; it does not make da zero. At finish, if the sweep and revised pad paths are verified, use the central projected da, INCLUDING a millimetric correction of either sign. A narrow PCB can be visibly between the pads but measurably nearer one face. Thresholding da to zero when it is comparable to |c|*sigma_H/G plus pad registration error can lose the entire needed correction even with an accurate vertical finish. Use the uncertainty (including about 1\u20132 mm of transverse registration and slope uncertainty at a hidden station row) to check BOTH pad paths. Don't reduce the reported uncertainty to get the trim, add fall to force a trim, or move along the stick instead. A preterminal hold for a better reading is different from the final estimate.\n\nFor independently resolved db, use ram_bank_stage with stage=0 at the last observation, supplying actual full-frame line picks and measured base translation. Use \u22121 for unsupported combs and points; the skill works on the line alone. A backup must be a complete current PCB range, not the stage cap. Prefer the computed fit to a rounded guess sent to MOVE. If station depends on the fitted plane, ram_midpoint_finish can project the saved SIDE ends relative to a reference on its own plane. Use two common stripe rows there, or supply an already reconciled complete down_mm with range_sigma_mm=0. Do not fuse the same stripe twice. Duplicate a single reference or use both as a metric mean, including measured transport. Use ends_on_ref_plane=1 only for a verified longitudinal datum on that plane. Authorize a positive trim cap when retraction, level sweep and both revised pad paths have been checked, even if b is held. Zero cap is for a verified vertical-only lane. Check that the entire route fits the move budget. After any lift descend vertically by the lift PLUS the full net approach H\u2212137 mm, which already includes insertion. Finish with jaws open and declare DONE at the estimated seat, not at a cap, guard zero or partial route.",
+  "skills": [
+    {
+      "name": "paired_transfer",
+      "description": "Coarse XY and scale from one material point matched in full WRIST and SIDE. Relative SIDE span or metric two-WRIST-corner DIMM midpoint. Lift first if below transfer height; otherwise slant to clearance.",
+      "code": "def paired_transfer(tcp,u,v,side_u,side_v,part,dest_view,dest_u,dest_v,scale_px_mm,cap_mm,clearance_z,above_mm,sweep_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if sweep_ok!=1 or min(u,v,side_u,side_v)<0 or max(u,v,side_u,side_v)>1 or part not in (0,1,2,3,4,5) or dest_view not in (0,1,2,3,4) or cap_mm<=0 or above_mm<0: return zero\n    if dest_view and (min(dest_u,dest_v)<0 or max(dest_u,dest_v)>1): return zero\n    if dest_view in (3,4) and part!=2: return zero\n    samples=[(-.1083,-.4213,.2308,652,208),(-.1083,-.4213,.1560,651,306),(-.1083,-.4213,.1412,651,323),(-.1083,-.4213,.1800,651,277),(-.1083,-.4213,.2750,653,145),(-.2082,-.5113,.2750,887,321),(-.2082,-.5113,.1951,853,427),(-.2082,-.3564,.1951,511,428),(-.2082,-.3564,.2890,488,301),(-.0522,-.3564,.2890,512,38),(-.0522,-.3564,.1841,531,193),(-.0522,-.5264,.1842,840,195),(-.0522,-.5264,.2852,877,43)]\n    rows=[]\n    for x,y,z,U,V in samples:\n        q=[(x+.13)*10,(y+.43)*10,(z-.225)*10]\n        for j,w in enumerate([(U-640)/200,(V-240)/200]):\n            h=[0.0]*8; h[4*j:4*j+4]=q+[1.0]; rows.append(h+[-w*g for g in q]+[w])\n    m=[[sum(r[i]*r[j] for r in rows) for j in range(12)] for i in range(11)]\n    for i in range(11):\n        p=max(range(i,11),key=lambda k:abs(m[k][i])); m[i],m[p]=m[p],m[i]; d=m[i][i]\n        if abs(d)<1e-9: return zero\n        m[i]=[e/d for e in m[i]]\n        for j in range(11):\n            if j!=i:\n                f=m[j][i]; m[j]=[e-f*g for e,g in zip(m[j],m[i])]\n    c=[row[11] for row in m]; a=tool_axes(tcp)['x']; n=math.hypot(a[0],a[1])\n    if n<.01: return zero\n    ax,ay=a[0]/n,a[1]/n; A,B=1280*u-640,720*v+145; C=(1985-B)*.5\n    ws=[(1280*side_u-640)/200,(720*side_v-240)/200]; res=[]\n    for t in (0,.0004):\n        da,db=.0325-A*t,.865*B*t-.056\n        q=[10*(tcp[0]+.13+ax*da-ay*db),10*(tcp[1]+.43+ay*da+ax*db),10*(tcp[2]+.145-.225-C*t)]\n        den=1+sum(q[k]*c[8+k] for k in range(3)); res.append([sum(g*h for g,h in zip(c[4*j:4*j+4],q+[1]))-den*ws[j] for j in range(2)])\n    r=res[0]; b=[e-f for e,f in zip(res[1],r)]\n    if math.hypot(b[0],b[1])<.20: return zero\n    k=-sum(e*f for e,f in zip(r,b))/sum(e*e for e in b); t=.0004*k\n    if not .00010<t<.0013 or math.hypot(r[0]+k*b[0],r[1]+k*b[1])>.14: return zero\n    if scale_px_mm!=0:\n        if scale_px_mm<=0: return zero\n        tm=.001/scale_px_mm\n        if not .00010<tm<.0013 or abs(tm-t)>.15*t: return zero\n        t=tm\n    H=C*t; ga,gb=[(.0325,.056),(.0347,.0555),(.037,.056),(.0339,.0515),(.038,.065),(.0367,.0497)][int(part)]\n    e,f=A*t,.865*B*t\n    if dest_view in (2,4):\n        A,B=1280*dest_u-640,720*dest_v+145; t=2*H/(1985-B)\n        if not .00010<t<.0013: return zero\n        g,h=A*t,.865*B*t\n        if dest_view==4:\n            span=math.hypot(g-e,h-f)\n            if not .035<span<.22 or abs(g-e)>.20*span: return zero\n            e,f=.5*(e+g),.5*(f+h)\n        else: e,f=g,h\n    da,db=ga-e,f-gb; dx,dy=ax*da-ay*db,ay*da+ax*db\n    if dest_view in (1,3):\n        zq=10*(tcp[2]+.145-.225-H); pts=[]\n        for U,V in [(side_u,side_v),(dest_u,dest_v)]:\n            eq=[]\n            for j,w in enumerate([(1280*U-640)/200,(720*V-240)/200]):\n                eq.append([c[4*j]-w*c[8],c[4*j+1]-w*c[9],w*(1+c[10]*zq)-c[4*j+3]-c[4*j+2]*zq])\n            l,h=eq; det=l[0]*h[1]-h[0]*l[1]\n            if abs(det)<.01: return zero\n            pts.append([.1*(l[2]*h[1]-h[2]*l[1])/det-.13,.1*(l[0]*h[2]-h[0]*l[2])/det-.43])\n        if dest_view==1:\n            dx=pts[1][0]-tcp[0]+ax*(ga-.0325)-ay*(.056-gb); dy=pts[1][1]-tcp[1]+ay*(ga-.0325)+ax*(.056-gb)\n        else:\n            sx,sy=pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]; span=math.hypot(sx,sy)\n            if not .035<span<.22 or abs(ax*sx+ay*sy)>.20*span: return zero\n            dx+=.5*sx; dy+=.5*sy\n    h=clearance_z+.001*above_mm-tcp[2]; dist=math.hypot(dx,dy); k=min(1,.001*cap_mm/dist) if dist>0 else 1; moves=[]\n    for x,y,z in [(0,0,max(0,h)),(dx*k,dy*k,min(0,h))]:\n        d=math.sqrt(x*x+y*y+z*z)\n        if d==0: continue\n        n=math.ceil(d/.30)\n        if len(moves)+n>6: return zero\n        for i in range(n): moves.append({'translation_m':[x/n,y/n,z/n],'rotation_rotvec_rad':[0,0,0]})\n    return moves if moves else zero",
+      "example_args": [
+        {
+          "name": "u",
+          "value": 0.5
+        },
+        {
+          "name": "v",
+          "value": 0.4
+        },
+        {
+          "name": "side_u",
+          "value": 0.5
+        },
+        {
+          "name": "side_v",
+          "value": 0.5
+        },
+        {
+          "name": "part",
+          "value": 1
+        },
+        {
+          "name": "dest_view",
+          "value": 0
+        },
+        {
+          "name": "dest_u",
+          "value": -1
+        },
+        {
+          "name": "dest_v",
+          "value": -1
+        },
+        {
+          "name": "scale_px_mm",
+          "value": 0
+        },
+        {
+          "name": "cap_mm",
+          "value": 100
+        },
+        {
+          "name": "clearance_z",
+          "value": 0.15
+        },
+        {
+          "name": "above_mm",
+          "value": 0
+        },
+        {
+          "name": "sweep_ok",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "u",
+          "description": "Matched full WRIST u."
+        },
+        {
+          "name": "v",
+          "description": "Its v."
+        },
+        {
+          "name": "side_u",
+          "description": "Identical material point in full SIDE."
+        },
+        {
+          "name": "side_v",
+          "description": "Its SIDE v."
+        },
+        {
+          "name": "part",
+          "description": "0 generic, 1 fan head, 2 DIMM, 3 plug, 4 flange, 5 lever elbow."
+        },
+        {
+          "name": "dest_view",
+          "description": "0 matched aim, 1 destination in SIDE on reference plane, 2 same-plane WRIST aim, 3 other SIDE DIMM end, 4 other WRIST DIMM end."
+        },
+        {
+          "name": "dest_u",
+          "description": "Destination/opposite actual end u, else -1."
+        },
+        {
+          "name": "dest_v",
+          "description": "Destination v, else -1."
+        },
+        {
+          "name": "scale_px_mm",
+          "description": "0 or independently verified current pixels/mm at match."
+        },
+        {
+          "name": "cap_mm",
+          "description": "Supported horizontal travel limit mm."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Current taught clearance m."
+        },
+        {
+          "name": "above_mm",
+          "description": "Extra endpoint height above clearance mm, normally 0."
+        },
+        {
+          "name": "sweep_ok",
+          "description": "1 only for supported transfer including lift, sweeps and bounds."
+        }
+      ]
+    },
+    {
+      "name": "sighted_route",
+      "description": "Route from measured same-point parallax or a supplied current scale. Supports clearance trim, readable stage and vertical finish. For a close fan rim with a well-resolved shorter column estimate, substantial assisting column trim and a descent-dominated longer row estimate, taper the extra trim penalty toward native-pixel sensitivity weighting.",
+      "code": "def sighted_route(tcp,part,u,v,old_u,old_v,u2,v2,old_u2,old_v2,dx,dy,dz,px_mm,aim_u,aim_v,close_fit,level_ok,phase,lane_ok,goal_down_mm,reserve_mm,stage_cap_mm,clearance_z,blend):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if part not in (0,1,2,3,4,5) or phase not in (0,1,2) or close_fit not in (0,1) or level_ok not in (0,1) or blend not in (0,1) or px_mm<0 or (phase!=0 and lane_ok!=1): return zero\n    if phase==1 and (reserve_mm<0 or stage_cap_mm<=0): return zero\n    ga,gb,gh=[(.0325,.056,.145),(.0347,.0555,.1385),(.037,.056,.137),(.0339,.0515,.137),(.038,.065,.133),(.0367,.0497,.1405)][int(part)]\n    if part==1 and phase==2: gh=.1400\n    if part==1 and close_fit: ga,gb,gh=.0350,.0562,.1393\n    if part==5 and close_fit: ga,gb,gh=.0375,.0533,.1447\n    a=tool_axes(tcp)['x']; n=math.hypot(a[0],a[1])\n    if n<.01: return zero\n    ax,ay=a[0]/n,a[1]/n; ma,mb=ax*dx+ay*dy,ax*dy-ay*dx; dt=(2*dz-mb/.865)/1985; travel=math.sqrt(dx*dx+dy*dy+dz*dz); planar=math.hypot(dx,dy)\n    points=[(u,v,old_u,old_v)]\n    if u2!=-1:\n        if px_mm!=0 or part==5: return zero\n        points.append((u2,v2,old_u2,old_v2))\n    elif v2!=-1 or old_u2!=-1 or old_v2!=-1: return zero\n    if close_fit and px_mm==0:\n        need=.050 if part==5 else (.025 if part==1 else .035)\n        trim=min(.008,-.20*dz) if part==1 else (.008 if part in (4,5) else .0015)\n        if dz>-need or planar>trim: return zero\n    hs=[]; es=[]; fs=[]\n    for U,V,S,T in points:\n        if min(U,V)<0 or max(U,V)>1: return zero\n        A,B=1280*U-640,720*V+145; C=.5*(1985-B); factor=1.0\n        if px_mm>0: t=.001/px_mm\n        else:\n            if min(S,T)<0 or max(S,T)>1: return zero\n            P,Q=1280*S-640,.865*(720*T+145); L,M=A-P,.865*B-Q; D=L*L+M*M\n            if D<((1600 if part==5 else 1225) if close_fit else 225) or travel<.007: return zero\n            f,g=ma-P*dt,-mb-Q*dt; t=(L*f+M*g)/D\n            tol=(.0015 if part==1 else (.0025 if part in (4,5) else .002)) if close_fit else .0018+.045*travel\n            if math.hypot(t*L-f,t*M-g)>tol: return zero\n            if close_fit and part==1 and min(abs(L),abs(M)/.865)>=15:\n                tx,ty=f/L,g/M\n                if .0001<min(tx,ty) and max(tx,ty)<.0013:\n                    discord=C*abs(tx-ty); sx=1; sy=1\n                    if discord>.004:\n                        sx=math.hypot(tx,tx-dt)/abs(L); sy=.865*math.hypot(ty,ty-dt)/abs(M)\n                        if abs(f)<1e-10 or abs(g)<1e-10: return zero\n                        penalty=1.0\n                        if len(points)==1 and aim_u==-1 and aim_v==-1 and ty>tx and sy>sx and discord>.009:\n                            relief=max(0,min(1,(discord-.009)/.003,(ma/f-.35)/.20,(.18-abs(mb/g))/.10,(min(abs(L),abs(M)/.865)-25)/15,(sy/sx-1)/.20))\n                            penalty-=relief\n                        sx*=1+penalty*min(2,abs(ma/f)); sy*=1+penalty*min(2,abs(mb/g)); wx,wy=1/(sx*sx),1/(sy*sy); t=(wx*tx+wy*ty)/(wx+wy)\n                    agreement=max(0,min(1,(.009-discord)/.005)); mixed=max(0,min(1,(planar-.001)/.0025)); resolved=max(0,min(1,(min(abs(L),abs(M)/.865)-15)/20))\n                    if len(points)==1 and aim_u==-1 and aim_v==-1 and discord<.004:\n                        small=max(0,min(1,(.0029-planar)/.0007,(.075-planar/(-dz))/.020,(.004-discord)/.0008))\n                        mixed*=1-small\n                    factor=1-.034*agreement*mixed*resolved\n                    if .004<discord<.009 and tx>ty and sx>1.5*sy and t*factor<ty:\n                        overshoot=(ty-t*factor)/max(1e-10,t-ty)\n                        restore=min(1,overshoot,(sx/sy-1.5)/.4)\n                        factor+=restore*(1-factor)\n                    if discord>.009 and tx>ty and sx>1.5*sy and min(abs(L),abs(M)/.865)>25 and planar>.001:\n                        quality=min(1,(sx/sy-1.5)/.5,(discord-.009)/.002,(min(abs(L),abs(M)/.865)-25)/5,(planar-.001)/.001); t-=quality*min(.011*t,.90*(t-ty))\n            elif close_fit and part==1 and len(points)==1 and aim_u==-1 and aim_v==-1 and ma*P*dt>0 and M>0 and dt<0:\n                cancel=abs(f)/max(.000001,abs(P*dt)); rowtrim=abs(mb)/max(.000001,abs(Q*dt))\n                quality=max(0,min(1,(10-abs(L))/6,(M/.865-35)/15,(.50-cancel)/.28,(.45-rowtrim)/.23,(abs(ma)-.002)/.002,(-dz-.025)/.006)); factor=1+.030*quality\n            if not .0001<t-dt<.0013 or math.hypot(t*L-f,t*M-g)>tol: return zero\n        t*=factor\n        if not .0001<t<.0013: return zero\n        hs.append(C*t); es.append(A*t); fs.append(.865*B*t)\n    if len(hs)==2 and max(hs)-min(hs)>(.009 if close_fit else .015): return zero\n    H=sum(hs)/len(hs); da,db=ga-sum(es)/len(es),sum(fs)/len(fs)-gb\n    if aim_u!=-1 or aim_v!=-1:\n        if min(aim_u,aim_v)<0 or max(aim_u,aim_v)>1: return zero\n        B=720*aim_v+145; t=2*H/(1985-B)\n        if not .0001<t<.0013: return zero\n        da,db=ga-(1280*aim_u-640)*t,.865*B*t-gb\n    x,y=(ax*da-ay*db,ay*da+ax*db) if level_ok else (0,0); head=tcp[2]-clearance_z\n    if blend and (level_ok!=1 or head<0): return zero\n    down=head if blend else 0\n    if phase:\n        r=1000*(H-gh) if goal_down_mm<0 else goal_down_mm\n        if phase==1: r=min(stage_cap_mm,r-reserve_mm)\n        down=.001*max(0,r)\n    lift=max(0,-head) if x!=0 or y!=0 else 0; s=min(head,down) if blend else 0; moves=[]\n    for X,Y,Z in [(0,0,lift),(x,y,-s),(0,0,-(down-s+(lift if phase else 0)))]:\n        d=math.sqrt(X*X+Y*Y+Z*Z)\n        if d==0: continue\n        n=math.ceil(d/.30)\n        if n+len(moves)>6: return zero\n        for i in range(n): moves.append({'translation_m':[X/n,Y/n,Z/n],'rotation_rotvec_rad':[0,0,0]})\n    return moves if moves else zero",
+      "example_args": [
+        {
+          "name": "part",
+          "value": 1
+        },
+        {
+          "name": "u",
+          "value": 0.6443
+        },
+        {
+          "name": "v",
+          "value": 0.27556
+        },
+        {
+          "name": "old_u",
+          "value": 0.59953
+        },
+        {
+          "name": "old_v",
+          "value": 0.20889
+        },
+        {
+          "name": "u2",
+          "value": -1
+        },
+        {
+          "name": "v2",
+          "value": -1
+        },
+        {
+          "name": "old_u2",
+          "value": -1
+        },
+        {
+          "name": "old_v2",
+          "value": -1
+        },
+        {
+          "name": "dx",
+          "value": 0.00419
+        },
+        {
+          "name": "dy",
+          "value": 0.00517
+        },
+        {
+          "name": "dz",
+          "value": -0.03582
+        },
+        {
+          "name": "px_mm",
+          "value": 0
+        },
+        {
+          "name": "aim_u",
+          "value": -1
+        },
+        {
+          "name": "aim_v",
+          "value": -1
+        },
+        {
+          "name": "close_fit",
+          "value": 1
+        },
+        {
+          "name": "level_ok",
+          "value": 0
+        },
+        {
+          "name": "phase",
+          "value": 2
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "goal_down_mm",
+          "value": -1
+        },
+        {
+          "name": "reserve_mm",
+          "value": 0
+        },
+        {
+          "name": "stage_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "blend",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "part",
+          "description": "0 generic, 1 fan, 2 DIMM, 3 plug, 4 flange, 5 lever."
+        },
+        {
+          "name": "u",
+          "description": "Current full WRIST u of rigid mark. Close fan: top-rim midpoint."
+        },
+        {
+          "name": "v",
+          "description": "Its v."
+        },
+        {
+          "name": "old_u",
+          "description": "Earlier identical point u without turning, before trim/fall."
+        },
+        {
+          "name": "old_v",
+          "description": "Earlier v."
+        },
+        {
+          "name": "u2",
+          "description": "Optional second same-top mark current u or -1."
+        },
+        {
+          "name": "v2",
+          "description": "Its v or -1."
+        },
+        {
+          "name": "old_u2",
+          "description": "Earlier identical second mark u or -1."
+        },
+        {
+          "name": "old_v2",
+          "description": "Earlier identical second mark v or -1."
+        },
+        {
+          "name": "dx",
+          "description": "Actual total measured base X between readings, m."
+        },
+        {
+          "name": "dy",
+          "description": "Measured Y m."
+        },
+        {
+          "name": "dz",
+          "description": "Measured Z m."
+        },
+        {
+          "name": "px_mm",
+          "description": "0 fit parallax, else independently checked CURRENT pixels/mm at first mark."
+        },
+        {
+          "name": "aim_u",
+          "description": "Same-face destination u, or -1 for mark/metric mean of symmetric marks."
+        },
+        {
+          "name": "aim_v",
+          "description": "Its v, else -1."
+        },
+        {
+          "name": "close_fit",
+          "description": "1 supported close nearly vertical expansion or independent close scale, not broad transfer."
+        },
+        {
+          "name": "level_ok",
+          "description": "1 only for resolved correction, both sweeps, retraction if needed and bounds; 0 hold XY."
+        },
+        {
+          "name": "phase",
+          "description": "0 transfer only, 1 readable stage, 2 full approach."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 verified vertical lanes including arrival uncertainty, required phase 1/2."
+        },
+        {
+          "name": "goal_down_mm",
+          "description": "-1 infer from fit, else complete CURRENT down mm; overrides only Z."
+        },
+        {
+          "name": "reserve_mm",
+          "description": "Leave only in phase 1."
+        },
+        {
+          "name": "stage_cap_mm",
+          "description": "Maximum readable fall, phase 1 only."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Current taught clearance m; unused for vertical-only routing."
+        },
+        {
+          "name": "blend",
+          "description": "1 slant to clearance or shallower goal/stage from above; 0 trim then vertical or vertical only."
+        }
+      ]
+    },
+    {
+      "name": "metric_route",
+      "description": "Independently supported base XY and/or anchored uncapped range. Transfer, stage or finish with vertical last leg. Can retract to clearance and trim there in one decision.",
+      "code": "def metric_route(tcp,lift_mm,dx,dy,anchor_z,down_at_anchor_mm,phase,reserve_mm,clearance_z,above_mm,sweep_ok,lane_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lift_mm<0 or phase not in (0,1,2) or (phase==1 and reserve_mm<0) or (above_mm<0 and above_mm!=-1): return zero\n    if (dx!=0 or dy!=0 or lift_mm>0 or above_mm>=0) and sweep_ok!=1: return zero\n    z=tcp[2]; top=z+.001*lift_mm; end=top if above_mm==-1 else clearance_z+.001*above_mm\n    if (dx!=0 or dy!=0) and end<clearance_z: return zero\n    if phase:\n        if lane_ok!=1 or down_at_anchor_mm<0: return zero\n        goal=anchor_z-.001*(down_at_anchor_mm-(reserve_mm if phase==1 else 0)); end=max(end,min(top,goal))\n    top=max(top,end); tail=max(0,end-goal) if phase else 0; moves=[]\n    if (dx!=0 or dy!=0) and z<clearance_z and top<clearance_z: return zero\n    for x,y,h in [(0,0,top-z),(dx,dy,end-top),(0,0,-tail)]:\n        d=math.sqrt(x*x+y*y+h*h)\n        if d==0: continue\n        n=math.ceil(d/.30)\n        if n+len(moves)>6: return zero\n        for i in range(n): moves.append({'translation_m':[x/n,y/n,h/n],'rotation_rotvec_rad':[0,0,0]})\n    return moves if moves else zero",
+      "example_args": [
+        {
+          "name": "lift_mm",
+          "value": 0
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "anchor_z",
+          "value": 0.15
+        },
+        {
+          "name": "down_at_anchor_mm",
+          "value": 30
+        },
+        {
+          "name": "phase",
+          "value": 1
+        },
+        {
+          "name": "reserve_mm",
+          "value": 10
+        },
+        {
+          "name": "clearance_z",
+          "value": 0.15
+        },
+        {
+          "name": "above_mm",
+          "value": -1
+        },
+        {
+          "name": "sweep_ok",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        }
+      ],
+      "params": [
+        {
+          "name": "lift_mm",
+          "description": "Extra vertical lift before transfer, normally 0."
+        },
+        {
+          "name": "dx",
+          "description": "Supported base X displacement m; zero for vertical only."
+        },
+        {
+          "name": "dy",
+          "description": "Supported base Y displacement m."
+        },
+        {
+          "name": "anchor_z",
+          "description": "Measured z of sighting this trial; current z if current range. Ignored phase 0."
+        },
+        {
+          "name": "down_at_anchor_mm",
+          "description": "Complete down mm from anchor BEFORE intervening fall/reserve. Ignored phase 0."
+        },
+        {
+          "name": "phase",
+          "description": "0 transfer only, 1 stage, 2 finish."
+        },
+        {
+          "name": "reserve_mm",
+          "description": "Leave only for phase 1."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Current taught clearance m."
+        },
+        {
+          "name": "above_mm",
+          "description": "0 travel at clearance, positive end above by this mm, -1 keep level after lift. Use -1 for terminal vertical only."
+        },
+        {
+          "name": "sweep_ok",
+          "description": "1 for verified transfer/lift and bounds."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 both vertical lanes verified including after trim; ignored phase 0."
+        }
+      ]
+    },
+    {
+      "name": "cpu_readable_stage",
+      "description": "Vertical preterminal stage for an aligned CPU lever. Forecast expansion of the outer wire bend; stop while the turn is still identifiable and a positive range margin remains.",
+      "code": "def cpu_readable_stage(tcp,u,v,last_v,scale_low_mm_px,supported_down_mm,reserve_mm,lanes_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lanes_ok!=1 or not 0<u<1 or not 0<=v<last_v<1 or not .10<scale_low_mm_px<1.30 or not 0<reserve_mm<supported_down_mm: return zero\n    x=1280*u-652; y=720*v+149\n    ratio=(720*last_v+149)/y\n    if x>0: ratio=min(ratio,(1277-652)/x)\n    if x<0: ratio=min(ratio,(3-652)/x)\n    if ratio<=1: return zero\n    d=.001*min(992.5*scale_low_mm_px*(1-1/ratio),supported_down_mm-reserve_mm)\n    k=math.ceil(d/.30)\n    if not 1<=k<=6: return zero\n    return [{'translation_m':[0,0,-d/k],'rotation_rotvec_rad':[0,0,0]} for i in range(k)]",
+      "example_args": [
+        {
+          "name": "u",
+          "value": 0.56
+        },
+        {
+          "name": "v",
+          "value": 0.1
+        },
+        {
+          "name": "last_v",
+          "value": 0.18
+        },
+        {
+          "name": "scale_low_mm_px",
+          "value": 0.3
+        },
+        {
+          "name": "supported_down_mm",
+          "value": 110
+        },
+        {
+          "name": "reserve_mm",
+          "value": 15
+        },
+        {
+          "name": "lanes_ok",
+          "value": 1
+        }
+      ],
+      "params": [
+        {
+          "name": "u",
+          "description": "Current outer-bend centreline u in full WRIST."
+        },
+        {
+          "name": "v",
+          "description": "Its v."
+        },
+        {
+          "name": "last_v",
+          "description": "Last readable full-WRIST v along the forecast column path, allowing margin for wire width, return arc, model error and silhouette."
+        },
+        {
+          "name": "scale_low_mm_px",
+          "description": "Supported lower bound on current elbow scale, mm per native pixel."
+        },
+        {
+          "name": "supported_down_mm",
+          "description": "Conservative bound on available vertical approach from the current images and pose, mm; not a taught clearance-to-board distance."
+        },
+        {
+          "name": "reserve_mm",
+          "description": "Positive margin to leave in this preterminal stage."
+        },
+        {
+          "name": "lanes_ok",
+          "description": "1 only for measured alignment, clear vertical lanes, checked bounds and readable path over the scale interval."
+        }
+      ]
+    },
+    {
+      "name": "ram_window_stage",
+      "description": "Optional PREterminal vertical-only DIMM stage when already aligned. Limits fall so the witnessed segment is predicted to leave a readable interval and sufficient overlap in full WRIST at both scale bounds. No blind assumption that the stripe continues behind a pad. Not a range measurement.",
+      "code": "def ram_window_stage(tcp,u1,v1,u2,v2,read_top_v,read_bottom_v,H_low_mm,H_high_mm,cap_mm,reserve_mm,lanes_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lanes_ok!=1 or min(u1,v1,u2,v2,read_top_v)<0 or max(u1,v1,u2,v2,read_bottom_v)>1 or read_bottom_v<=read_top_v or H_low_mm<=137 or H_high_mm<H_low_mm or reserve_mm<=0 or cap_mm<=0: return zero\n    if v1>v2: u1,u2,v1,v2=u2,u1,v2,v1\n    if 720*(v2-v1)<110: return zero\n    top=min(300,cap_mm,H_low_mm-137-reserve_mm)\n    for i in range(max(0,int(top)-34)):\n        d=int(top)-i; lo=720*read_top_v; hi=720*read_bottom_v\n        for H in (H_low_mm,H_high_mm):\n            pts=[]\n            for U,V in ((u1,v1),(u2,v2)):\n                B=720*V+145; t=2*H/(1985-B); next_t=t-2*d/1985\n                if not .10<next_t<=t<1.30: return zero\n                ratio=t/next_t; pts.append([640+(1280*U-640)*ratio,B*ratio-145])\n            x,y=pts[0]; X,Y=pts[1]\n            if Y<=y: return zero\n            lo=max(lo,y); hi=min(hi,Y)\n            if abs(X-x)<.001:\n                if not 3<x<1277: hi=lo-1\n            else:\n                ends=sorted([y+(z-x)*(Y-y)/(X-x) for z in (3,1277)]); lo=max(lo,ends[0]); hi=min(hi,ends[1])\n        if hi-lo>=114 and min(hi,720*v2)-max(lo,720*v1)>=86:\n            return [{'translation_m':[0,0,-.001*d],'rotation_rotvec_rad':[0,0,0]}]\n    return zero",
+      "example_args": [
+        {
+          "name": "u1",
+          "value": 0.62
+        },
+        {
+          "name": "v1",
+          "value": 0.02
+        },
+        {
+          "name": "u2",
+          "value": 0.61
+        },
+        {
+          "name": "v2",
+          "value": 0.27
+        },
+        {
+          "name": "read_top_v",
+          "value": 0
+        },
+        {
+          "name": "read_bottom_v",
+          "value": 0.5
+        },
+        {
+          "name": "H_low_mm",
+          "value": 235
+        },
+        {
+          "name": "H_high_mm",
+          "value": 260
+        },
+        {
+          "name": "cap_mm",
+          "value": 80
+        },
+        {
+          "name": "reserve_mm",
+          "value": 15
+        },
+        {
+          "name": "lanes_ok",
+          "value": 1
+        }
+      ],
+      "params": [
+        {
+          "name": "u1",
+          "description": "First centre on continuously readable top stripe, full WRIST."
+        },
+        {
+          "name": "v1",
+          "description": "Its row, include above crop if visible."
+        },
+        {
+          "name": "u2",
+          "description": "Second centre on same stripe, near other limit of visible interval."
+        },
+        {
+          "name": "v2",
+          "description": "Its row; sample at least 110 native rows apart, more preferred."
+        },
+        {
+          "name": "read_top_v",
+          "description": "Upper limit of band verified free of silhouettes at FORECAST columns over scale range. Full WRIST."
+        },
+        {
+          "name": "read_bottom_v",
+          "description": "Lower limit, including margin from pad and body, not necessarily crop bottom."
+        },
+        {
+          "name": "H_low_mm",
+          "description": "Supported LOW current apparent plane H in mm = 137 + low complete down mm."
+        },
+        {
+          "name": "H_high_mm",
+          "description": "Supported HIGH plane H mm, for scale variation."
+        },
+        {
+          "name": "cap_mm",
+          "description": "Maximum stage fall supported by lane, readability and volume. Check like-row column shift for useful parallax."
+        },
+        {
+          "name": "reserve_mm",
+          "description": "Positive remaining range even at low H. Preterminal only."
+        },
+        {
+          "name": "lanes_ok",
+          "description": "1 only for verified actual arrival, unchanged yaw, both lanes and readable band."
+        }
+      ]
+    },
+    {
+      "name": "edge_trim",
+      "description": "Small pure yaw at clearance from verified straight same-height edge. Skip for aligned pads, circular head or rolled lip alone. Start new sighting baseline after turning.",
+      "code": "def edge_trim(tcp,u1,v1,u2,v2,across,limit_deg,sweep_ok):\n    h1,h2=max(500,1840-720*v1),max(500,1840-720*v2)\n    ex=(1280*u2-640)/h2-(1280*u1-640)/h1; ey=.865*((720*v2+145)/h2-(720*v1+145)/h1)\n    t=math.atan2(ey,-ex)+(math.pi/2 if across>.5 else 0); t=(t+math.pi/2)%math.pi-math.pi/2\n    cap=min(8,max(0,limit_deg))*math.pi/180; span=math.hypot(1280*(u2-u1),720*(v2-v1))\n    if min(u1,v1,u2,v2)<0 or max(u1,v1,u2,v2)>1 or sweep_ok!=1 or abs(t)>.22 or span<(90 if across>.5 else 45) or (across>.5 and abs(t)<.035): t=0\n    return [{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,max(-cap,min(cap,t))]}]",
+      "example_args": [
+        {
+          "name": "u1",
+          "value": 0.5
+        },
+        {
+          "name": "v1",
+          "value": 0.2
+        },
+        {
+          "name": "u2",
+          "value": 0.51
+        },
+        {
+          "name": "v2",
+          "value": 0.5
+        },
+        {
+          "name": "across",
+          "value": 1
+        },
+        {
+          "name": "limit_deg",
+          "value": 4
+        },
+        {
+          "name": "sweep_ok",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "u1",
+          "description": "First full WRIST edge u."
+        },
+        {
+          "name": "v1",
+          "description": "Its v."
+        },
+        {
+          "name": "u2",
+          "description": "Distant point on same straight same-height edge u."
+        },
+        {
+          "name": "v2",
+          "description": "Its v."
+        },
+        {
+          "name": "across",
+          "description": "1 jaw axis across edge, 0 along."
+        },
+        {
+          "name": "limit_deg",
+          "description": "Supported maximum yaw change within bounds."
+        },
+        {
+          "name": "sweep_ok",
+          "description": "1 only for physically clear rotation sweep of both fingers."
+        }
+      ]
+    },
+    {
+      "name": "lever_elbow_finish",
+      "description": "Stage to a readable socket opening or finish from the outer bend and matching plate. Convert rectified opening scale to an apparent elbow plane before combining it with elbow motion. Keep the block seat separate; make any level trim at clearance and the last leg vertical.",
+      "code": "def lever_elbow_finish(tcp,u,v,old_u,old_v,dx,dy,dz,col_sigma_px,row_sigma_px,trim_cap_mm,clearance_z,lane_ok,fallback_mm,opening_raw=-1,move_budget=6,left_u=-1,left_v=-1,right_u=-1,right_v=-1,stage_cap_mm=0,stage_last_v=-1,plane_unc_mm=0):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or min(trim_cap_mm,stage_cap_mm,plane_unc_mm)<0 or move_budget<1: return zero\n    stage=stage_cap_mm>0\n    if stage and not 0<stage_last_v<=1: return zero\n    budget=min(6,int(move_budget))\n    def legs(seq):\n        out=[]\n        for x,y,z in seq:\n            k=math.ceil(math.sqrt(x*x+y*y+z*z)/.30)\n            if len(out)+k>budget: return []\n            for j in range(k): out.append({'translation_m':[x/k,y/k,z/k],'rotation_rotvec_rad':[0,0,0]})\n        return out\n    def route(x,y,d):\n        if d<=0: return zero\n        lift=max(0,clearance_z-tcp[2]) if x!=0 or y!=0 else 0\n        out=legs([(0,0,lift),(x,y,0),(0,0,-lift-d)])\n        if not out and not stage: out=legs([(0,0,-d)])\n        return out if out else zero\n    ga,gb,gh=(.0373,.0531,.1438) if opening_raw==227 else (.0375,.0533,.1447)\n    visible=min(u,v)>=0 and max(u,v)<=1\n    A=1280*u-640; B=720*v+145; C=(1985-B)/2\n    axis=tool_axes(tcp)['x']; n=math.hypot(axis[0],axis[1]); ax=0; ay=0\n    if n>.01: ax,ay=axis[0]/n,axis[1]/n\n    def elbow_fit():\n        if not visible or n<=.01 or min(old_u,old_v)<0 or max(old_u,old_v)>1 or min(col_sigma_px,row_sigma_px)<=0: return (0,0)\n        if dz>=0 or math.hypot(dx,dy)>-.25*dz: return (0,0)\n        ma=ax*dx+ay*dy; mb=ax*dy-ay*dx; dt=(2*dz-mb/.865)/1985\n        P=1280*old_u-640; b0=720*old_v+145; L=A-P; V=B-b0\n        f=1.055*ma-(P-13)*dt; g=-mb/.865-(b0+4)*dt\n        vc=max(.5,col_sigma_px)**2; vr=max(.5,row_sigma_px)**2+9\n        wx=1/vc; wy=1/vr\n        for i in range(3):\n            den=wx*L*L+wy*V*V\n            if den<=0: return (0,0)\n            t=(wx*L*f+wy*V*g)/den\n            if not .0001<t<.0013 or not .0001<t-dt<.0013: return (0,0)\n            if i<2:\n                h=t*t+(t-dt)*(t-dt); wx=1/(vc*h+(3*dt)**2); wy=1/(vr*h+(3*dt)**2)\n        mis=wx*(L*t-f)**2+wy*(V*t-g)**2; st=math.sqrt(max(1,mis)/den)\n        if mis>16 or st>.10*t or C*t<=gh: return (0,0)\n        return (C*t,C*st)\n    H,sf=elbow_fit(); hw=0; sw=0; slope=0\n    width=.03725; offset=-.0048\n    corners=[left_u,left_v,right_u,right_v]\n    if opening_raw==227 and min(corners)>=0 and max(corners)<=1 and right_u>left_u:\n        bl=720*left_v+145; br=720*right_v+145; cl=(1985-bl)/2; cr=(1985-br)/2\n        dp=(1280*right_u-640)/cr-(1280*left_u-640)/cl; dq=.865*(br/cr-bl/cl)\n        if dp>0 and abs(dq)<.15*dp:\n            E=math.hypot(dp,dq); ruler=width/E; h=ruler+offset\n            if h>gh and .0001<min(h/cl,h/cr) and max(h/cl,h/cr)<.0013:\n                hw=h; slope=dq/dp; sw=ruler*math.hypot(.0005/width,2.5/(min(cl,cr)*E))\n    window=hw>0\n    if window and H>0:\n        window=abs(hw-H)<=min(.08*H,2.5*math.hypot(sw,sf))\n        if window: H+=(hw-H)*sf*sf/(sf*sf+sw*sw)\n    elif window: H=hw\n    if window:\n        h=max(-.055,min(.055,slope+.018)); ga-=.012*h; gb+=.007*h\n    if H<=gh:\n        if stage: return zero\n        return route(0,0,.001*fallback_mm)\n    da=0; db=0\n    if visible and n>.01 and trim_cap_mm>0 and .0001<H/C<.0013:\n        t=H/C; da=ga-A*t; db=.865*B*t-gb\n        if math.hypot(da,db)>.001*trim_cap_mm:\n            if stage: return zero\n            da,db=0,0\n    down=H-gh\n    if stage:\n        if not window or not visible: return zero\n        unc=max(.001*plane_unc_mm,2*sw,abs(hw-H)); lo=H-unc; hi=H+unc\n        cap=min(.300,.001*stage_cap_mm,H-(width*845/168+offset),lo-gh-.004)\n        if cap<=0: return zero\n        pts=[(A,B,C,13,-4,1.055),(1280*left_u-640,bl,cl,0,0,1),(1280*right_u-640,br,cr,0,0,1)]\n        down=0\n        for i in range(math.ceil(1000*cap)):\n            d=cap-.001*i; dt=(-2*d-db/.865)/1985; ok=True\n            for p,b,c,ox,oy,gain in pts:\n                for h in (lo,hi):\n                    t=h/c; t1=t+dt\n                    if not .0001<min(t,t1) or max(t,t1)>=.0013: ok=False; break\n                    col=640+(p*t+gain*da+ox*dt)/t1; row=(b*t-db/.865+oy*dt)/t1-145\n                    if not (3<col<1277 and 3<row<720*stage_last_v): ok=False; break\n                if not ok: break\n            if ok: down=d; break\n    return route(ax*da-ay*db,ay*da+ax*db,down)",
+      "example_args": [
+        {
+          "name": "u",
+          "value": 0.63
+        },
+        {
+          "name": "v",
+          "value": 0.19
+        },
+        {
+          "name": "old_u",
+          "value": -1
+        },
+        {
+          "name": "old_v",
+          "value": -1
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": 0
+        },
+        {
+          "name": "col_sigma_px",
+          "value": 1
+        },
+        {
+          "name": "row_sigma_px",
+          "value": 2
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "fallback_mm",
+          "value": -1
+        },
+        {
+          "name": "opening_raw",
+          "value": 227
+        },
+        {
+          "name": "move_budget",
+          "value": 6
+        },
+        {
+          "name": "left_u",
+          "value": 0.69
+        },
+        {
+          "name": "left_v",
+          "value": 0.19
+        },
+        {
+          "name": "right_u",
+          "value": 0.82
+        },
+        {
+          "name": "right_v",
+          "value": 0.19
+        },
+        {
+          "name": "stage_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "stage_last_v",
+          "value": -1
+        },
+        {
+          "name": "plane_unc_mm",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "u",
+          "description": "Current outer wire centreline extremum, full WRIST u; \u22121 if lost."
+        },
+        {
+          "name": "v",
+          "description": "Its full WRIST row fraction."
+        },
+        {
+          "name": "old_u",
+          "description": "Identical extremum before measured motion at unchanged orientation; \u22121 for no flow."
+        },
+        {
+          "name": "old_v",
+          "description": "Earlier full WRIST row fraction; \u22121 for no flow."
+        },
+        {
+          "name": "dx",
+          "description": "Total measured base X between elbow readings in metres; zero for one look."
+        },
+        {
+          "name": "dy",
+          "description": "Total measured base Y in metres."
+        },
+        {
+          "name": "dz",
+          "description": "Total measured base Z in metres, negative for descent."
+        },
+        {
+          "name": "col_sigma_px",
+          "description": "Within-frame centreline column uncertainty in native pixels, allowing for the poorer frame."
+        },
+        {
+          "name": "row_sigma_px",
+          "description": "Within-frame tangent row uncertainty in native pixels; the flow fit also allows for cross-scale matching error."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "Zero for a verified vertical-only lane. Positive only for verified lift, level sweep, revised lane and bounds up to this trim norm."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified lateral travel height with margin, base metres. Unused for vertical only."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only after checking measured arrival, bounds and both finger lanes over the uncertainty, including the original vertical lane if holding XY."
+        },
+        {
+          "name": "fallback_mm",
+          "description": "Independent complete current remainder to the block seat or \u22121. Used vertically on loss of both fits at finish."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured fixed opening; 227 permits the matching-window conversion and calibrated block registration."
+        },
+        {
+          "name": "move_budget",
+          "description": "Available low-level moves, at most six."
+        },
+        {
+          "name": "left_u",
+          "description": "Far left virtual straight-inner-edge intersection of the matching opening, full WRIST u. Use \u22121 for all four corner readings if unsupported."
+        },
+        {
+          "name": "left_v",
+          "description": "Its full WRIST row fraction."
+        },
+        {
+          "name": "right_u",
+          "description": "Far right virtual inner intersection of the same transverse edge, full WRIST u."
+        },
+        {
+          "name": "right_v",
+          "description": "Its own full WRIST row fraction."
+        },
+        {
+          "name": "stage_cap_mm",
+          "description": "Zero for finish. For staging, maximum net fall permitted by current lanes, visibility and bounds, not the intended fall."
+        },
+        {
+          "name": "stage_last_v",
+          "description": "Last readable full WRIST row fraction over the forecast columns of all three points, inset for return, corners and silhouette uncertainty; \u22121 for finish."
+        },
+        {
+          "name": "plane_unc_mm",
+          "description": "Additional lower bound on the stage plane uncertainty radius in mm from rereading and profile checks."
+        }
+      ]
+    },
+    {
+      "name": "ram_midpoint_finish",
+      "description": "Register PCB-top motion and an independently supported range, measure mid-length relative to a reference on its own plane, centre across the thickness at the selected station and finish vertically. Uncertainty of the station can justify holding b without suppressing the final jaw correction.",
+      "code": "def ram_midpoint_finish(tcp,v1,v2,old_u1,old_u2,u1,u2,dx,dy,dz,pick_px,down_mm,opening_raw,end1_u,end1_v,end2_u,end2_v,ref1_u,ref1_v,ref2_u,ref2_v,ref_H_mm,ref_q,ref_const_mm,along_unc_mm,across_unc_mm,trim_cap_mm,clearance_z,lane_ok,range_sigma_mm=0,ends_on_ref_plane=0):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or min(along_unc_mm,across_unc_mm,trim_cap_mm,range_sigma_mm)<0 or ends_on_ref_plane not in (0,1) or (down_mm<0 and down_mm!=-1): return zero\n    a=tool_axes(tcp)['x']; n=math.hypot(a[0],a[1])\n    if n<.01: return zero\n    ax,ay=a[0]/n,a[1]/n; G,o,ga=(1.075,3,.0386) if opening_raw==166 else (1,0,.037)\n    B=720*v1+145; J=720*v2+145; C=(1985-B)/2; K=(1985-J)/2\n    line=min(v1,v2,u1,u2)>=0 and max(v1,v2,u1,u2)<=1 and abs(B-J)>=80\n    A=1280*u1-640; E=1280*u2-640; H=.137+.001*down_mm if down_mm>=0 else 0\n    if (down_mm<0 or range_sigma_mm>0) and line and pick_px>=.5 and min(old_u1,old_u2)>=0 and max(old_u1,old_u2)<=1:\n        P=1280*old_u1-640; Q=1280*old_u2-640; p=(Q-P)/(J-B); ma=ax*dx+ay*dy; mb=ax*dy-ay*dx; dt=(2*dz-mb/.865)/1985\n        N=G*ma+p*mb/.865-(P-p*B+o)*dt; d=A-P; e=E-Q; den=C*d+K*e\n        if abs(den)>1 and min(d*N,e*N)>0:\n            h=N*(C*C+K*K)/den; ok=h>.137; err=0\n            for row,co,sh in [(B,C,d),(J,K,e)]:\n                t=h/co; t0=t-dt\n                if min(t,t0)<=.0001 or max(t,t0)>=.0013: ok=False; break\n                j=((row*t+mb/.865)/t0-B)/(J-B); ep=max(.65,pick_px)*math.sqrt(1+(t0/t)**2*((1-j)**2+j*j))\n                if abs(sh)<4*ep or abs(sh-N/t)>2*ep+1: ok=False; break\n                err=max(err,h*ep/abs(sh))\n            if ok:\n                if H<=0: H=h\n                else:\n                    sig=math.hypot(.04*h,err); other=.001*range_sigma_mm\n                    if abs(h-H)<=2.5*math.hypot(sig,other): H+=(h-H)*other*other/(other*other+sig*sig)\n                    elif sig<other: H=h\n    R=H-.137\n    if R<0: return zero\n    da=0; db=0\n    if trim_cap_mm>0:\n        if not line or ref_H_mm<0 or min(H/C,H/K)<=.0001 or max(H/C,H/K)>=.0013: return zero\n        q=.865*B/C; q2=.865*J/K; r=-(A+o)/C; s=(-(E+o)/K-r)/(q2-q)\n        if abs(s/G)>.20: return zero\n        F=.001*ref_H_mm if ref_H_mm>0 else H; T=F if ends_on_ref_plane==1 else H; db=F*ref_q+.001*ref_const_mm\n        coords=[end1_u,end1_v,end2_u,end2_v,ref1_u,ref1_v,ref2_u,ref2_v]\n        if min(coords)!=-1 or max(coords)!=-1:\n            if min(coords)<0 or max(coords)>1: return zero\n            samples=[(-.1083,-.4213,.2308,652,208),(-.1083,-.4213,.1560,651,306),(-.1083,-.4213,.1412,651,323),(-.1083,-.4213,.1800,651,277),(-.1083,-.4213,.2750,653,145),(-.2082,-.5113,.2750,887,321),(-.2082,-.5113,.1951,853,427),(-.2082,-.3564,.1951,511,428),(-.2082,-.3564,.2890,488,301),(-.0522,-.3564,.2890,512,38),(-.0522,-.3564,.1841,531,193),(-.0522,-.5264,.1842,840,195),(-.0522,-.5264,.2852,877,43)]\n            rows=[]\n            for x,y,z,U,V in samples:\n                g=[10*(x+.13),10*(y+.43),10*(z-.225)]\n                for j,w in enumerate([(U-640)/200,(V-240)/200]):\n                    row=[0.0]*8; row[4*j:4*j+4]=g+[1.0]; rows.append(row+[-w*t for t in g]+[w])\n            m=[[sum(row[i]*row[j] for row in rows) for j in range(12)] for i in range(11)]\n            for i in range(11):\n                l=max(range(i,11),key=lambda k:abs(m[k][i])); m[i],m[l]=m[l],m[i]; f=m[i][i]\n                if abs(f)<1e-9: return zero\n                m[i]=[t/f for t in m[i]]\n                for j in range(11):\n                    if i!=j:\n                        f=m[j][i]; m[j]=[t-f*h0 for t,h0 in zip(m[j],m[i])]\n            c=[row[11] for row in m]; pts=[]\n            for U,V,h0 in [(end1_u,end1_v,T),(end2_u,end2_v,T),(ref1_u,ref1_v,F),(ref2_u,ref2_v,F)]:\n                z=10*(tcp[2]+.145-h0-.225); eq=[]\n                for j,w in enumerate([(1280*U-640)/200,(720*V-240)/200]):\n                    eq.append([c[4*j]-w*c[8],c[4*j+1]-w*c[9],w*(1+c[10]*z)-c[4*j+3]-c[4*j+2]*z])\n                g,k=eq; det=g[0]*k[1]-k[0]*g[1]\n                if abs(det)<.01: return zero\n                x=.1*(g[2]*k[1]-k[2]*g[1])/det; y=.1*(g[0]*k[2]-k[0]*g[2])/det; pts.append([ax*x+ay*y,ax*y-ay*x])\n            sa=pts[1][0]-pts[0][0]; sb=pts[1][1]-pts[0][1]\n            if abs(sb)<.001 or abs(sa-s*sb/G)>.005+.12*abs(sb): return zero\n            db+=.5*(pts[0][1]+pts[1][1]-pts[2][1]-pts[3][1])\n        if abs(db)<=.001*along_unc_mm: db=0\n        da=(ga+H*r+s*(.056+db-H*q))/G\n        if math.hypot(da,db)>.001*trim_cap_mm: return zero\n    lift=max(0,clearance_z+.0004-tcp[2]) if da!=0 or db!=0 else 0; out=[]\n    for x,y,z in [(0,0,lift),(ax*da-ay*db,ay*da+ax*db,0),(0,0,-lift-R)]:\n        k=math.ceil(math.sqrt(x*x+y*y+z*z)/.30)\n        if len(out)+k>6: return zero\n        for i in range(k): out.append({'translation_m':[x/k,y/k,z/k],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "v1",
+          "value": 0.02
+        },
+        {
+          "name": "v2",
+          "value": 0.23
+        },
+        {
+          "name": "old_u1",
+          "value": 0.614
+        },
+        {
+          "name": "old_u2",
+          "value": 0.609
+        },
+        {
+          "name": "u1",
+          "value": 0.652
+        },
+        {
+          "name": "u2",
+          "value": 0.644
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": -0.06
+        },
+        {
+          "name": "pick_px",
+          "value": 1.5
+        },
+        {
+          "name": "down_mm",
+          "value": -1
+        },
+        {
+          "name": "opening_raw",
+          "value": 166
+        },
+        {
+          "name": "end1_u",
+          "value": -1
+        },
+        {
+          "name": "end1_v",
+          "value": -1
+        },
+        {
+          "name": "end2_u",
+          "value": -1
+        },
+        {
+          "name": "end2_v",
+          "value": -1
+        },
+        {
+          "name": "ref1_u",
+          "value": -1
+        },
+        {
+          "name": "ref1_v",
+          "value": -1
+        },
+        {
+          "name": "ref2_u",
+          "value": -1
+        },
+        {
+          "name": "ref2_v",
+          "value": -1
+        },
+        {
+          "name": "ref_H_mm",
+          "value": 0
+        },
+        {
+          "name": "ref_q",
+          "value": 0
+        },
+        {
+          "name": "ref_const_mm",
+          "value": 0
+        },
+        {
+          "name": "along_unc_mm",
+          "value": 3
+        },
+        {
+          "name": "across_unc_mm",
+          "value": 1
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "range_sigma_mm",
+          "value": 0
+        },
+        {
+          "name": "ends_on_ref_plane",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "v1",
+          "description": "First common readable row of the selected PCB-top stripe, full WRIST fraction."
+        },
+        {
+          "name": "v2",
+          "description": "Second common row at least 80 native rows away."
+        },
+        {
+          "name": "old_u1",
+          "description": "Earlier centre at v1, or \u22121."
+        },
+        {
+          "name": "old_u2",
+          "description": "Earlier centre at v2, or \u22121."
+        },
+        {
+          "name": "u1",
+          "description": "Current stripe centre at v1."
+        },
+        {
+          "name": "u2",
+          "description": "Current stripe centre at v2."
+        },
+        {
+          "name": "dx",
+          "description": "Measured base X travel in metres between readings at unchanged orientation."
+        },
+        {
+          "name": "dy",
+          "description": "Entire measured base Y travel in metres."
+        },
+        {
+          "name": "dz",
+          "description": "Signed measured base Z travel in metres."
+        },
+        {
+          "name": "pick_px",
+          "description": "Per-frame native-column pick uncertainty allowing for the poorer trace."
+        },
+        {
+          "name": "down_mm",
+          "description": "Complete supported CURRENT approach or \u22121 for line only."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured opening; 166 has registered PCB motion and pad position."
+        },
+        {
+          "name": "end1_u",
+          "description": "First true PCB top end in full SIDE, or first end of verified longitudinal datum. All eight SIDE values \u22121 if no SIDE difference is needed."
+        },
+        {
+          "name": "end1_v",
+          "description": "First end SIDE row."
+        },
+        {
+          "name": "end2_u",
+          "description": "Opposite end of the same span in SIDE."
+        },
+        {
+          "name": "end2_v",
+          "description": "Opposite end SIDE row."
+        },
+        {
+          "name": "ref1_u",
+          "description": "First SIDE station reference; duplicate for a single material point."
+        },
+        {
+          "name": "ref1_v",
+          "description": "First reference SIDE row."
+        },
+        {
+          "name": "ref2_u",
+          "description": "Second reference on same plane, or duplicate first."
+        },
+        {
+          "name": "ref2_v",
+          "description": "Its SIDE row."
+        },
+        {
+          "name": "ref_H_mm",
+          "description": "Current apparent plane of reference in mm. Zero for PCB top. For working-tip centres use 137 plus supported insertion in mm."
+        },
+        {
+          "name": "ref_q",
+          "description": "Mean .865*B/C of reference WRIST sightings, or zero for working-tip centres."
+        },
+        {
+          "name": "ref_const_mm",
+          "description": "For material references: \u221256 minus mean(q_i*dz_i+mb_i) in mm of measured transport. Zero for working-tip centres. Include independently measured datum-to-PCB midpoint offset if applicable."
+        },
+        {
+          "name": "along_unc_mm",
+          "description": "Uncertainty of b trim from picks, plane and longitudinal registration; hold b for a station difference within this uncertainty."
+        },
+        {
+          "name": "across_unc_mm",
+          "description": "Transverse uncertainty in mm allowed for when verifying both physical lanes. Not a minimum final jaw travel."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "Zero holds a verified vertical lane. Positive authorizes the computed clearance trim up to this norm in mm; excess rejects."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified lateral travel height in base metres; unused without trim."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only after checking bounds, both physical pad paths over uncertainty and any retraction and level sweep."
+        },
+        {
+          "name": "range_sigma_mm",
+          "description": "Zero uses a supplied nonnegative down_mm directly. Positive to reconcile a genuinely independent current range with line motion."
+        },
+        {
+          "name": "ends_on_ref_plane",
+          "description": "0 for PCB ends on the top plane; 1 only for a verified longitudinal datum on the reference plane."
+        }
+      ]
+    },
+    {
+      "name": "fan_rim_finish",
+      "description": "Centre and range the raised central screw. Register an absolute SIDE/WRIST head intersection to the open-pad plane; keep relative SIDE displacement and measured head flow in their own calibrations. Stage at the near range bound with a readable rim, or finish at the full estimated grasp. No guard ruler.",
+      "code": "def fan_rim_finish(tcp,u,v,old_u,old_v,dx,dy,dz,col_px,row_px,opening_raw,side_u,side_v,pad_u,pad_v,pad_old,side_px,backup_mm,stage,unc_mm,arc_u,arc_v,fall_cap_mm,trim_cap_mm,clearance_z,lane_ok,left_u=-1,right_u=-1,top_v=-1,bottom_v=-1):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or stage not in (0,1) or min(unc_mm,trim_cap_mm,fall_cap_mm)<0: return zero\n    def seen(x,y): return min(x,y)>=0 and max(x,y)<=1\n    def route(x,y,r):\n        lift=max(0,clearance_z-tcp[2]) if x!=0 or y!=0 else 0\n        out=[]\n        for X,Y,Z in [(0,0,lift),(x,y,0),(0,0,-lift-.001*r)]:\n            k=math.ceil(math.sqrt(X*X+Y*Y+Z*Z)/.30)\n            if len(out)+k>6: return zero\n            for i in range(k): out.append({'translation_m':[X/k,Y/k,Z/k],'rotation_rotvec_rad':[0,0,0]})\n        return out if out else zero\n    if not seen(u,v):\n        if not stage and trim_cap_mm==0 and backup_mm>=0: return route(0,0,backup_mm)\n        return zero\n    axis=tool_axes(tcp)['x']; n=math.hypot(axis[0],axis[1])\n    if n<.01: return zero\n    ax,ay=axis[0]/n,axis[1]/n\n    calibrated=opening_raw==150\n    ga,gb,gh=(35.1,56.5,140.0) if calibrated else (35.0,56.2,139.3)\n    gain,ox,by=(1.07,11,9) if calibrated else (1.03,7,1)\n    A=1280*u-640; B=720*v+145; C=(1985-B)/2\n    ma=1000*(ax*dx+ay*dy); mb=1000*(ax*dy-ay*dx); z=1000*dz; dt=(2*z-mb/.865)/1985\n    hf=0; sf=0\n    if seen(old_u,old_v) and min(col_px,row_px)>0:\n        P=1280*old_u-640; b=720*old_v+145; l=A-P; j=B-b; sc=max(.5,col_px); sr=max(.5,row_px)\n        F=gain*ma+.02*mb-(P-ox)*dt; G=-.03*ma-1.08*mb/.865-(b+by)*dt\n        D=(l/sc)**2+(j/sr)**2\n        if D>36:\n            t=(l*F/(sc*sc)+j*G/(sr*sr))/D; spread=math.hypot(t,t-dt); mis=math.hypot((l*t-F)/sc,(j*t-G)/sr)\n            if .10<min(t,t-dt) and max(t,t-dt)<1.30 and mis<=3*spread:\n                hf=C*t; sf=math.hypot(2,C*max(spread,mis)/math.sqrt(D))\n                if math.hypot(ma,mb)>.25*abs(z): sf=math.hypot(sf,.025*hf)\n    def stereo():\n        if side_px<=0 or not seen(side_u,side_v): return (0,0,False)\n        rel=seen(pad_u,pad_v)\n        if rel and pad_old not in (0,1): return (0,0,False)\n        samples=[(-.1083,-.4213,.2308,652,208),(-.1083,-.4213,.1560,651,306),(-.1083,-.4213,.1412,651,323),(-.1083,-.4213,.1800,651,277),(-.1083,-.4213,.2750,653,145),(-.2082,-.5113,.2750,887,321),(-.2082,-.5113,.1951,853,427),(-.2082,-.3564,.1951,511,428),(-.2082,-.3564,.2890,488,301),(-.0522,-.3564,.2890,512,38),(-.0522,-.3564,.1841,531,193),(-.0522,-.5264,.1842,840,195),(-.0522,-.5264,.2852,877,43)]\n        rows=[]\n        for x,y,h,U,V in samples:\n            q=[10*(x+.13),10*(y+.43),10*(h-.225)]\n            for i,w in enumerate([(U-640)/200,(V-240)/200]):\n                row=[0.0]*8; row[4*i:4*i+4]=q+[1]; rows.append(row+[-w*g for g in q]+[w])\n        m=[[sum(row[i]*row[j] for row in rows) for j in range(12)] for i in range(11)]\n        for i in range(11):\n            k=max(range(i,11),key=lambda j:abs(m[j][i])); m[k],m[i]=m[i],m[k]; f=m[i][i]\n            if abs(f)<1e-9: return (0,0,False)\n            m[i]=[g/f for g in m[i]]\n            for j in range(11):\n                if j!=i:\n                    f=m[j][i]; m[j]=[g-f*h for g,h in zip(m[j],m[i])]\n        c=[r[11] for r in m]\n        def project(da,db,h,old):\n            q=[10*(tcp[0]-old*dx+.001*(ax*da-ay*db)+.13),10*(tcp[1]-old*dy+.001*(ay*da+ax*db)+.43),10*(tcp[2]-old*dz+.001*h-.225)]\n            den=1+sum(q[i]*c[8+i] for i in range(3))\n            return [sum(g*k for g,k in zip(c[4*i:4*i+4],q+[1])) for i in range(2)]+[den]\n        w=[(1280*side_u-640)/200,(720*side_v-240)/200]\n        if rel:\n            p=project(32.5-ga,gb-56,145-gh,pad_old)\n            if p[2]<.1: return (0,0,False)\n            w[0]+=p[0]/p[2]-(1280*pad_u-640)/200; w[1]+=p[1]/p[2]-(720*pad_v-240)/200\n        def ray(h,e=0,f=0):\n            t=h/(C-.5*f)\n            return project(32.5-(A+e)*t,.865*(B+f)*t-56,145-h,0)\n        p=ray(gh); q=ray(gh+100)\n        r=[p[i]-w[i]*p[2] for i in range(2)]; g=[(q[i]-w[i]*q[2]-r[i])/100 for i in range(2)]\n        den=sum(k*k for k in g)\n        if den<1e-10: return (0,0,False)\n        d=-sum(f*k for f,k in zip(r,g))/den; h=gh+d; p=ray(h); k=p[2]\n        if k<=.1 or not .10<h/C<1.30: return (0,0,False)\n        slope=200*math.sqrt(den)/k; miss=200*math.hypot(r[0]+d*g[0],r[1]+d*g[1])/k\n        px=max(1,side_px); gate=2.5 if rel else 6\n        if slope<.2 or miss>3*px+gate*slope: return (0,0,False)\n        registered=calibrated and not rel\n        floor=1.5 if registered else gate\n        var=floor*floor+(max(px,miss)/slope)**2\n        for e,f in [(max(.5,col_px),0),(0,max(.5,row_px))]:\n            if C-.5*f<=0: return (0,0,False)\n            q=ray(h,e,f); err=sum(g[i]*(q[i]-p[i]-w[i]*(q[2]-p[2])) for i in range(2))/den; var+=err*err\n        if registered: h+=12.25+1.75*max(0,min(1,(h/C-.185)/.030))\n        if not .10<h/C<1.30: return (0,0,False)\n        return (h,math.sqrt(var),registered)\n    hs,ss,registered=stereo(); H=hs; sig=ss\n    if hf>0:\n        if hs==0: H,sig=hf,sf\n        elif abs(hf-hs)<=3*math.hypot(sf,ss):\n            update=(hf-hs)*ss*ss/(sf*sf+ss*ss)\n            if registered:\n                lim=min(1.5,ss); update=max(-lim,min(lim,update)); sig=ss+.5*abs(update)\n            else: sig=max(1.5,ss*sf/math.hypot(ss,sf))\n            H=hs+update\n        else:\n            if sf<ss: H,sig=hf,sf\n            if stage: sig=max(sig,.5*(H-min(hs-2*ss,hf-2*sf)))\n    if H==0 and backup_mm>=0 and (not stage or unc_mm>0): H=gh+backup_mm; sig=0\n    if not .10<H/C<1.30: return zero\n    da=ga-A*H/C; db=.865*B*H/C-gb\n    if trim_cap_mm==0: da,db=0,0\n    elif math.hypot(da,db)>trim_cap_mm: return zero\n    down=H-gh\n    if stage:\n        rad=max(unc_mm,2*sig); cap=min(300,down-rad-3)\n        if fall_cap_mm>0: cap=min(cap,fall_cap_mm)\n        if cap<=0: return zero\n        down=cap\n        if (left_u,right_u,top_v,bottom_v)!=(-1,-1,-1,-1):\n            if not (0<=left_u<right_u<=1 and 0<=top_v<bottom_v<=1): return zero\n            down=0\n            for i in range(math.ceil(cap)):\n                s=cap-i; dt1=(-2*s-db/.865)/1985; ok=True\n                for h in (H-rad,H+rad):\n                    t=h/C; t1=t+dt1\n                    if not (.10<min(t,t1) and max(t,t1)<1.30): ok=False; break\n                    col=640+ox+((A-ox)*t+gain*da+.02*db)/t1; row=-145-by+((B+by)*t-.03*da-1.08*db/.865)/t1\n                    if not (1280*left_u<=col<=1280*right_u and 720*top_v<=row<=720*bottom_v): ok=False; break\n                if ok: down=s; break\n            if down<=0: return zero\n    if down<0: return zero\n    return route(.001*(ax*da-ay*db),.001*(ay*da+ax*db),down)",
+      "example_args": [
+        {
+          "name": "u",
+          "value": 0.64
+        },
+        {
+          "name": "v",
+          "value": 0.27
+        },
+        {
+          "name": "old_u",
+          "value": 0.618
+        },
+        {
+          "name": "old_v",
+          "value": 0.189
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": -0.04
+        },
+        {
+          "name": "col_px",
+          "value": 1.5
+        },
+        {
+          "name": "row_px",
+          "value": 2
+        },
+        {
+          "name": "opening_raw",
+          "value": 150
+        },
+        {
+          "name": "side_u",
+          "value": -1
+        },
+        {
+          "name": "side_v",
+          "value": -1
+        },
+        {
+          "name": "pad_u",
+          "value": -1
+        },
+        {
+          "name": "pad_v",
+          "value": -1
+        },
+        {
+          "name": "pad_old",
+          "value": 0
+        },
+        {
+          "name": "side_px",
+          "value": 0
+        },
+        {
+          "name": "backup_mm",
+          "value": -1
+        },
+        {
+          "name": "stage",
+          "value": 0
+        },
+        {
+          "name": "unc_mm",
+          "value": 0
+        },
+        {
+          "name": "arc_u",
+          "value": -1
+        },
+        {
+          "name": "arc_v",
+          "value": -1
+        },
+        {
+          "name": "fall_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "left_u",
+          "value": -1
+        },
+        {
+          "name": "right_u",
+          "value": -1
+        },
+        {
+          "name": "top_v",
+          "value": -1
+        },
+        {
+          "name": "bottom_v",
+          "value": -1
+        }
+      ],
+      "params": [
+        {
+          "name": "u",
+          "description": "Centre of the current central screw TOP face, full WRIST u; \u22121 if lost."
+        },
+        {
+          "name": "v",
+          "description": "Its full WRIST v."
+        },
+        {
+          "name": "old_u",
+          "description": "Earlier centre of the identical face at unchanged orientation, full WRIST u; \u22121 if unsupported."
+        },
+        {
+          "name": "old_v",
+          "description": "Its earlier full WRIST v."
+        },
+        {
+          "name": "dx",
+          "description": "Entire measured base X displacement between exposures, metres; include trim."
+        },
+        {
+          "name": "dy",
+          "description": "Entire measured base Y displacement, metres."
+        },
+        {
+          "name": "dz",
+          "description": "Entire measured signed Z displacement, metres. Zero travel for a single current look."
+        },
+        {
+          "name": "col_px",
+          "description": "Native WRIST column uncertainty of rim midpoint; allow for poorer exposure."
+        },
+        {
+          "name": "row_px",
+          "description": "Native WRIST row uncertainty, including face/shaft ambiguity."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured jaw opening. 150 has calibrated head motion, absolute head-ray registration and pad seat."
+        },
+        {
+          "name": "side_u",
+          "description": "Full fixed SIDE u of the identical raised face centre, preferably saved when exposed; \u22121 to omit."
+        },
+        {
+          "name": "side_v",
+          "description": "Its full SIDE v. A saved ray requires stationary head and fixed camera."
+        },
+        {
+          "name": "pad_u",
+          "description": "Normally \u22121 for the registered absolute ray. Otherwise actual midpoint between both opposed working faces at gripping level, full SIDE u."
+        },
+        {
+          "name": "pad_v",
+          "description": "Its SIDE v; \u22121 if either working end or the gripping band is ambiguous."
+        },
+        {
+          "name": "pad_old",
+          "description": "For relative reading: 0 for pad sighting now, 1 for pad sighting before supplied travel."
+        },
+        {
+          "name": "side_px",
+          "description": "Native SIDE pixel uncertainty of exposed head centre for absolute match. For relative match include pad reference ambiguity. Zero disables SIDE."
+        },
+        {
+          "name": "backup_mm",
+          "description": "\u22121 or supported complete CURRENT remainder from a head measurement, transported once if needed. Never wire, reserve or capped travel."
+        },
+        {
+          "name": "stage",
+          "description": "1 for closest safe readable preterminal pose; 0 for full grasp-point correction."
+        },
+        {
+          "name": "unc_mm",
+          "description": "Stage: 0 normally. Larger required interval radius in mm for actual additional uncertainty; positive required for backup-only staging. Do not enter a desired reserve."
+        },
+        {
+          "name": "arc_u",
+          "description": "Unused legacy input; \u22121. No hoop ruler."
+        },
+        {
+          "name": "arc_v",
+          "description": "Unused; \u22121."
+        },
+        {
+          "name": "fall_cap_mm",
+          "description": "Stage: 0 if lanes and bounds verified through near-bound approach; positive only for a stricter net fall limit verified here. Not an estimate of distance to go. Use 0 at finish."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "Zero holds a verified vertical lane. Positive authorizes a resolved centring trim up to this norm in mm, including lift, level sweep and revised lanes."
+        },
+        {
+          "name": "clearance_z",
+          "description": "This trial's verified lateral travel height with margin, base metres. Unused if holding XY."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only after checking measured arrival, unchanged yaw, lift and sweep if needed, motion bounds and BOTH physical pad paths over uncertainty. At stage also verify readable region."
+        },
+        {
+          "name": "left_u",
+          "description": "Stage: left edge of verified endpoint window for rim CENTRE, full WRIST. Inset from silhouettes for expanded rim and projection error. All four \u22121 if visibility checked separately."
+        },
+        {
+          "name": "right_u",
+          "description": "Right edge of that centre window."
+        },
+        {
+          "name": "top_v",
+          "description": "Top edge of that centre window."
+        },
+        {
+          "name": "bottom_v",
+          "description": "Bottom edge of that centre window. Verify the whole rectangle in full WRIST."
+        }
+      ]
+    },
+    {
+      "name": "flange_line_finish",
+      "description": "Range and centre on the connector bracket's lower lip. Use normal motion of its line, column motion of corresponding physical ends, and a qualified current span. Supports partial old traces, lifts and one-look recovery. Trim only at clearance, then descend vertically.",
+      "code": "def flange_line_finish(tcp,old_u1,old_v1,old_u2,old_v2,u1,v1,u2,v2,dx,dy,dz,pick_px,opening_raw,profile,trim_cap_mm,clearance_z,lane_ok,span_mm=0,old_ends=2,backup_plane_mm=0):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or profile not in (0,1,2) or old_ends not in (-1,0,1,2) or min(trim_cap_mm,span_mm,backup_plane_mm)<0 or pick_px<=0: return zero\n    if min(u1,v1,u2,v2)<0 or max(u1,v1,u2,v2)>1: return zero\n    a=tool_axes(tcp)['x']; h=math.hypot(a[0],a[1])\n    if h<.01: return zero\n    ax,ay=a[0]/h,a[1]/h; ma=ax*dx+ay*dy; mb=ax*dy-ay*dx; dt=(2*dz-mb/.865)/1985\n    A=[1280*u1-640,1280*u2-640]; B=[720*v1+145,720*v2+145]; C=[(1985-b)/2 for b in B]; w=A[1]-A[0]; s=max(.5,pick_px)\n    if w<max(20,8*s) or abs(B[1]-B[0])>.6*w: return zero\n    bead=opening_raw==76 and profile==1; flat=opening_raw==76 and profile==2\n    ga,gb,gh=.038,.065,.133\n    if bead: ga,gb=.0353,.0645\n    elif flat: ga,gb,gh=.034,.065,.1375\n    elif opening_raw==76: ga,gb,gh=.036,.0645,.1355\n    def valid(H,old):\n        for c in C:\n            t=H/c\n            if not .00010<t<.0013 or (old and not .00010<t-dt<.0013): return False\n        return True\n    H=0; sf=0; old=[old_u1,old_v1,old_u2,old_v2]\n    if min(old)>=0 and max(old)<=1 and (dx!=0 or dy!=0 or dz!=0):\n        P=[1280*old_u1-640,1280*old_u2-640]; b0=[720*old_v1+145,720*old_v2+145]; wo=P[1]-P[0]\n        if wo>=max(16,8*s) and abs(b0[1]-b0[0])<=.6*wo:\n            p=(b0[1]-b0[0])/wo; k=b0[0]-p*P[0]; n=[b-p*x-k for x,b in zip(A,B)]\n            N=-mb/.865-p*ma-(k+4+12*p)*dt\n            if bead: N=-1.055*mb/.865-(p-.025)*ma-(k+4+12*p)*dt\n            if flat: N=-1.04*mb/.865-1.05*p*ma-(k+4+12*p)*dt\n            if min(abs(e) for e in n)>6*s and min(e*N for e in n)>0:\n                hn=N*sum(c*c for c in C)/sum(c*e for c,e in zip(C,n))\n                if valid(hn,True):\n                    good=True; sn=0\n                    for i in range(2):\n                        t=hn/C[i]; t0=t-dt; pred=(A[i]*t-ma)/t0; f=(pred-P[0])/wo\n                        px=s*math.sqrt(1+(t0/t)**2*((1-f)**2+f*f))\n                        if abs(n[i]-N/t)>max(2*s,2.5*px): good=False\n                        sn=max(sn,hn*px/abs(n[i]))\n                    if good: H=hn; sf=math.hypot(.004,sn)\n            ids=[0,1] if old_ends==2 else ([0] if old_ends==1 else ([1] if old_ends==-1 else []))\n            if ids and (bead or flat):\n                l=[(A[i]-P[i])/C[i] for i in ids]; f=[1.05*ma-(P[i]-6)*dt for i in ids]; m=len(ids); lever=sum(l)/m; sc=max(2.2,1.5*s)\n                if abs(lever)*min(C)>6*sc:\n                    hc=sum(f)/(m*lever)\n                    if valid(hc,True):\n                        noise=max(sc*math.hypot(hc/C[i],hc/C[i]-dt) for i in ids); noise=math.sqrt(noise*noise+(5*dt)**2+(.025*ma)**2)\n                        ec=math.hypot(.003,noise/abs(lever))\n                        if max(abs(g-hc*j) for g,j in zip(f,l))<=2.5*noise:\n                            if H==0: H=hc; sf=ec\n                            elif abs(hc-H)<=2.5*math.hypot(ec,sf):\n                                H+=(hc-H)*sf*sf/(ec*ec+sf*sf); sf=max(.003,ec*sf/math.hypot(ec,sf))\n                            elif ec<sf*.5: H=hc; sf=ec\n    if bead and span_mm>0:\n        E=math.hypot(A[1]/C[1]-A[0]/C[0],.865*(B[1]/C[1]-B[0]/C[0])); hw=.001*span_mm/E\n        ew=hw*math.hypot(.6/span_mm,math.sqrt(2)*max(1,s)/w)\n        if valid(hw,False):\n            if H==0: H=hw\n            elif abs(hw-H)<=min(.09*H,2.5*math.hypot(sf,ew)): H+=(hw-H)*sf*sf/(sf*sf+ew*ew)\n    if H<=0 and backup_plane_mm>0: H=.001*backup_plane_mm\n    if not valid(H,False) or H<=gh: return zero\n    da=ga-.5*H*sum(x/c for x,c in zip(A,C)); db=.4325*H*sum(b/c for b,c in zip(B,C))-gb\n    if trim_cap_mm==0: da,db=0,0\n    elif math.hypot(da,db)>.001*trim_cap_mm: return zero\n    lift=max(0,clearance_z-tcp[2]) if da!=0 or db!=0 else 0; out=[]\n    for x,y,z in [(0,0,lift),(ax*da-ay*db,ay*da+ax*db,0),(0,0,-lift-(H-gh))]:\n        m=math.ceil(math.sqrt(x*x+y*y+z*z)/.30)\n        if len(out)+m>6: return zero\n        for j in range(m): out.append({'translation_m':[x/m,y/m,z/m],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "old_u1",
+          "value": 0.59
+        },
+        {
+          "name": "old_v1",
+          "value": 0.22
+        },
+        {
+          "name": "old_u2",
+          "value": 0.65
+        },
+        {
+          "name": "old_v2",
+          "value": 0.22
+        },
+        {
+          "name": "u1",
+          "value": 0.61
+        },
+        {
+          "name": "v1",
+          "value": 0.32
+        },
+        {
+          "name": "u2",
+          "value": 0.685
+        },
+        {
+          "name": "v2",
+          "value": 0.32
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": -0.05
+        },
+        {
+          "name": "pick_px",
+          "value": 1.5
+        },
+        {
+          "name": "opening_raw",
+          "value": 76
+        },
+        {
+          "name": "profile",
+          "value": 1
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "span_mm",
+          "value": 19.9
+        },
+        {
+          "name": "old_ends",
+          "value": 2
+        },
+        {
+          "name": "backup_plane_mm",
+          "value": 0
+        }
+      ],
+      "params": [
+        {
+          "name": "old_u1",
+          "description": "Left point on earlier straight lower material boundary, full WRIST u. All four old picks \u22121 to omit."
+        },
+        {
+          "name": "old_v1",
+          "description": "Earlier left row, full WRIST v."
+        },
+        {
+          "name": "old_u2",
+          "description": "Earlier right point on identical lower boundary."
+        },
+        {
+          "name": "old_v2",
+          "description": "Earlier right row."
+        },
+        {
+          "name": "u1",
+          "description": "Current physical left end of lower boundary, full WRIST u, excluding rail and bend."
+        },
+        {
+          "name": "v1",
+          "description": "Current left end row."
+        },
+        {
+          "name": "u2",
+          "description": "Current physical right end, full WRIST u."
+        },
+        {
+          "name": "v2",
+          "description": "Current right end row."
+        },
+        {
+          "name": "dx",
+          "description": "Entire measured base X travel between sightings in metres, unchanged orientation; zero for one look."
+        },
+        {
+          "name": "dy",
+          "description": "Entire measured base Y travel in metres."
+        },
+        {
+          "name": "dz",
+          "description": "Measured signed Z travel in metres; positive for lift."
+        },
+        {
+          "name": "pick_px",
+          "description": "Native pixel uncertainty of poorer boundary trace; include end ambiguity or omit unsupported end correspondences."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured fixed opening."
+        },
+        {
+          "name": "profile",
+          "description": "1 rounded bead on bent tab, 2 flat punched lug with thin fold, 0 unresolved."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "Zero holds an independently verified lane. Positive only for verified retraction, level sweep and revised lanes up to this trim norm."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Current verified travel height including margin, base metres; unused for vertical only."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only for checked bounds, measured arrival and both open working-pad paths including range uncertainty."
+        },
+        {
+          "name": "span_mm",
+          "description": "Qualified effective separation on the matching rounded bead, about 19.9 mm, or zero. Not the bright-line length of a punched fold."
+        },
+        {
+          "name": "old_ends",
+          "description": "2 both corresponding physical ends, 1 left end only, \u22121 right end only, 0 line samples only. Unmatched old points must still lie on the same straight lower boundary."
+        },
+        {
+          "name": "backup_plane_mm",
+          "description": "Zero or a supported complete CURRENT lip plane H in mm for use without a usable motion or bead-span reading. Not a remainder, reserve or plane of a lower feature."
+        }
+      ]
+    },
+    {
+      "name": "plug_plane_finish",
+      "description": "Fit a plug plane over measured rim motion. Use that plane for the complete vertical approach and metric pad centring. The raw-144 paired-mouth coordinates use the same origin and signed translation gain as the aperture flow. A separate land aim retains its ordinary registration.",
+      "code": "def plug_plane_finish(tcp,u1,v1,u2,v2,old_u1,old_v1,old_u2,old_v2,dx,dy,dz,col_px,row_px,aim_u,aim_v,opening_raw,check_mm,half_range_mm,trim_cap_mm,clearance_z,lane_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or trim_cap_mm<0 or half_range_mm<0: return zero\n    axis=tool_axes(tcp)['x']; n=math.hypot(axis[0],axis[1])\n    if n<.01: return zero\n    ax,ay=axis[0]/n,axis[1]/n\n    ma=ax*dx+ay*dy; mb=ax*dy-ay*dx; dt=(2*dz-mb/.865)/1985\n    pair=aim_u==-1 and aim_v==-1\n    current=[u1,v1,u2,v2]; old=[old_u1,old_v1,old_u2,old_v2]\n    visible=min(current)>=0 and max(current)<=1 and 1280*(u2-u1)>5\n    if pair and (not visible or opening_raw!=144): return zero\n    if not pair and (min(aim_u,aim_v)<0 or max(aim_u,aim_v)>1): return zero\n    H=.137+.001*check_mm if check_mm>0 else -1\n    if visible and min(old)>=0 and max(old)<=1 and old_u2>old_u1 and (dz<0 or (pair and dz>0)) and min(col_px,row_px)>0:\n        eq=[]; num=0; den=0\n        for u,v,s,j in [(u1,v1,old_u1,old_v1),(u2,v2,old_u2,old_v2)]:\n            A=1280*u-640; P=1280*s-640; B=720*v+145; B0=720*j+145; C=(1985-B)/2\n            F=ma-(P-8)*dt if pair else ma-P*dt\n            G=-1.055*mb/.865-(B0+8)*dt if pair else -mb/.865-B0*dt\n            for shift,rhs,sigma in [(A-P,F,max(.5,col_px)),(B-B0,G,max(.5,row_px))]:\n                k=shift/C; w=1/(sigma*sigma); num+=w*k*rhs; den+=w*k*k; eq.append((k,C,rhs,sigma))\n        if den>0:\n            h=num/den; ok=True; ss=0\n            for k,C,rhs,sigma in eq:\n                t=h/C; spread=math.hypot(t,t-dt); ss=max(ss,spread)\n                if min(t,t-dt)<=.0001 or max(t,t-dt)>=.0013 or abs(k*h-rhs)>3*sigma*spread: ok=False\n            unc=math.sqrt(2/den)*ss; r=h-.137\n            slack=min(6,1000*unc) if pair else 0\n            compatible=check_mm<=0 or half_range_mm==0 or abs(1000*r-check_mm)<=half_range_mm+slack\n            if ok and unc<.012 and r>0 and compatible: H=h\n    R=H-.137\n    if R<=0: return zero\n    pts=[(u1,v1),(u2,v2)] if pair else [(aim_u,aim_v)]\n    ga,gb=(.0343,.0509) if pair else (.0339,.0515)\n    e=0; f=0\n    for u,v in pts:\n        A=1280*u-640; B=720*v+145; t=2*H/(1985-B)\n        if not .0001<t<.0013: return zero\n        e+=((A-8) if pair else A)*t/len(pts)\n        f+=(.865*(B+8)/1.055 if pair else .865*B)*t/len(pts)\n    da,db=ga-e,f-gb\n    if trim_cap_mm==0: da,db=0,0\n    elif math.hypot(da,db)>.001*trim_cap_mm: return zero\n    lift=max(0,clearance_z-tcp[2]) if da!=0 or db!=0 else 0\n    out=[]\n    for x,y,z in [(0,0,lift),(ax*da-ay*db,ay*da+ax*db,0),(0,0,-lift-R)]:\n        k=math.ceil(math.sqrt(x*x+y*y+z*z)/.30)\n        if len(out)+k>6: return zero\n        for j in range(k): out.append({'translation_m':[x/k,y/k,z/k],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "u1",
+          "value": 0.6289
+        },
+        {
+          "name": "v1",
+          "value": 0.21111
+        },
+        {
+          "name": "u2",
+          "value": 0.64609
+        },
+        {
+          "name": "v2",
+          "value": 0.2125
+        },
+        {
+          "name": "old_u1",
+          "value": 0.60028
+        },
+        {
+          "name": "old_v1",
+          "value": 0.1122
+        },
+        {
+          "name": "old_u2",
+          "value": 0.61344
+        },
+        {
+          "name": "old_v2",
+          "value": 0.1133
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": -0.065
+        },
+        {
+          "name": "col_px",
+          "value": 1.5
+        },
+        {
+          "name": "row_px",
+          "value": 1.5
+        },
+        {
+          "name": "aim_u",
+          "value": -1
+        },
+        {
+          "name": "aim_v",
+          "value": -1
+        },
+        {
+          "name": "opening_raw",
+          "value": 144
+        },
+        {
+          "name": "check_mm",
+          "value": -1
+        },
+        {
+          "name": "half_range_mm",
+          "value": 0
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 8
+        },
+        {
+          "name": "clearance_z",
+          "value": 0.24
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        }
+      ],
+      "params": [
+        {
+          "name": "u1",
+          "description": "Left upper outer aperture intersection, current full WRIST u; alternatively a sharp range corner on the land plane for a separate aim. \u22121 if unavailable."
+        },
+        {
+          "name": "v1",
+          "description": "Its current full WRIST v."
+        },
+        {
+          "name": "u2",
+          "description": "Right upper outer intersection, or second same-plane range corner to the right; \u22121 if unavailable."
+        },
+        {
+          "name": "v2",
+          "description": "Its current full WRIST v."
+        },
+        {
+          "name": "old_u1",
+          "description": "Earlier u of the identical first material intersection at unchanged orientation; \u22121 if unavailable."
+        },
+        {
+          "name": "old_v1",
+          "description": "Earlier v of that intersection."
+        },
+        {
+          "name": "old_u2",
+          "description": "Earlier u of the identical second intersection."
+        },
+        {
+          "name": "old_v2",
+          "description": "Earlier v of that intersection."
+        },
+        {
+          "name": "dx",
+          "description": "Entire measured base X displacement between readings, metres, including trim."
+        },
+        {
+          "name": "dy",
+          "description": "Entire measured base Y displacement, metres."
+        },
+        {
+          "name": "dz",
+          "description": "Entire measured base Z displacement, metres; negative for a fall."
+        },
+        {
+          "name": "col_px",
+          "description": "Native-pixel column pick uncertainty per frame, allowing for the poorer reading."
+        },
+        {
+          "name": "row_px",
+          "description": "Native-pixel row uncertainty allowing for blur and rim/lead ambiguity."
+        },
+        {
+          "name": "aim_u",
+          "description": "\u22121 with aim_v=\u22121 for raw-144 paired-mouth registration; otherwise current full WRIST u of the plastic land midpoint."
+        },
+        {
+          "name": "aim_v",
+          "description": "Current land midpoint v or \u22121 for the pair."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured fixed opening."
+        },
+        {
+          "name": "check_mm",
+          "description": "Independent complete current remainder or \u22121 for fit alone. Not the stage reserve."
+        },
+        {
+          "name": "half_range_mm",
+          "description": "0 for fallback only; positive for a separately supported interval about check_mm."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "0 holds a verified lane. Positive only for an authorized retraction, sweep and revised lane up to this norm in mm; excess rejects."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified lateral travel height including margin, base metres; unused if holding XY."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only for checked bounds and both open working-pad lanes on the selected route."
+        }
+      ]
+    },
+    {
+      "name": "ram_bank_stage",
+      "description": "Range a DIMM by top-line motion, a qualified two-pitch comb ruler or tracked material-point motion. Stage for a readable measurement, or centre at the supported plane and finish vertically. The stage's uncertain-trim hold is not a final centring dead band.",
+      "code": "def ram_bank_stage(tcp,left_u,right_u,span_v,old_left_u,old_right_u,old_span_v,u1,v1,u2,v2,old_u1,old_v1,old_u2,old_v2,dx,dy,dz,pick_px,width_px,bank_unc_mm,backup_down_mm,opening_raw,db_mm,trim_cap_mm,stage,fall_cap_mm,clearance_z,route_ok,mark_kind=0,mark_u=-1,mark_v=-1,old_mark_u=-1,old_mark_v=-1,mark_px=2,axis_u=-1):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if route_ok!=1 or stage not in (0,1) or trim_cap_mm<0 or (stage and fall_cap_mm<=0) or mark_kind not in (0,1,2,3): return zero\n    a=tool_axes(tcp)['x']; n=math.hypot(a[0],a[1])\n    if n<.01: return zero\n    ax,ay=a[0]/n,a[1]/n; ma=1000*(ax*dx+ay*dy); mb=1000*(ax*dy-ay*dx); z=1000*dz; dt=(2*z-mb/.865)/1985\n    G,o,ga=(1.075,3,38.6) if opening_raw==166 else (1,0,37)\n    banks=[]; H=0; sig=0; confirmed=False\n    for l,r,v,shift in [(left_u,right_u,span_v,0),(old_left_u,old_right_u,old_span_v,z)]:\n        if (l,r,v)==(-1,-1,-1): continue\n        if min(l,r,v)<0 or max(l,r,v)>1 or min(width_px,bank_unc_mm)<=0: return zero\n        w=1280*(r-l)\n        if w<=max(12,6*width_px): continue\n        g=(1840-720*v)/(2*w); h=25.5*g-31.5+shift; e=25.5*g*max(1,width_px)/w\n        if h>137: banks.append((h,e))\n    if len(banks)==2:\n        confirmed=abs(banks[0][0]-banks[1][0])<=3*math.hypot(banks[0][1],banks[1][1])\n        if not confirmed: banks=[]\n    if banks:\n        w=sum(1/(e*e) for h,e in banks); H=sum(h/(e*e) for h,e in banks)/w; sig=math.hypot(bank_unc_mm,1/math.sqrt(w))\n    B=720*v1+145; J=720*v2+145; C=(1985-B)/2; K=(1985-J)/2; A=1280*u1-640; E=1280*u2-640\n    cur=[u1,v1,u2,v2]; old=[old_u1,old_v1,old_u2,old_v2]; line=min(cur)>=0 and max(cur)<=1 and abs(J-B)>=80\n    s=0; c=0; checks=[]\n    if line:\n        q=.865*B/C; r=-(A+o)/C; s=(-(E+o)/K-r)/(.865*J/K-q); c=r-s*q\n    if line and min(old)>=0 and max(old)<=1 and abs(old_v2-old_v1)*720>=80 and pick_px>0:\n        b=720*old_v1+145; span=720*(old_v2-old_v1); p=1280*(old_u2-old_u1)/span; k=1280*old_u1-640-p*b\n        N=G*ma+p*mb/.865-(k+o)*dt; d=A-p*B-k; f=E-p*J-k; den=C*d+K*f\n        if abs(den)>1 and d*N>0 and f*N>0:\n            h=N*(C*C+K*K)/den; err=0; good=h>137\n            for row,co,sh in [(B,C,d),(J,K,f)]:\n                t=h/co; t0=t-dt\n                if min(t,t0)<=.10 or max(t,t0)>=1.30: good=False; break\n                j=((row*t+mb/.865)/t0-b)/span; ep=max(.65,pick_px)*math.sqrt(1+(t0/t)**2*((1-j)**2+j*j))\n                if abs(sh)<4*ep or abs(sh-N/t)>2*ep+1: good=False; break\n                err=max(err,h*ep/abs(sh))\n            if good: checks.append((h,math.hypot(err,.04*h)))\n    if mark_kind and min(mark_u,mark_v,old_mark_u,old_mark_v)>=0 and max(mark_u,mark_v,old_mark_u,old_mark_v)<=1 and mark_px>0:\n        b=720*mark_v+145; b0=720*old_mark_v+145; co=(1985-b)/2; v=b-b0; du=1280*(mark_u-old_mark_u); P=1280*old_mark_u-640; ep=max(1,mark_px)\n        if abs(v)>8*ep:\n            t=(-mb/.865-b0*dt)/v; spread=math.hypot(t,t-dt); f=G*ma-(P+o)*dt\n            if .10<min(t,t-dt) and max(t,t-dt)<1.30 and abs(du*t-f)<3*spread*ep+.025*abs(f)+.5:\n                F=co*t; sf=math.hypot(.035*F,co*spread*ep/abs(v)); h=F; se=sf\n                if mark_kind!=1:\n                    U=mark_u if mark_kind==2 else axis_u\n                    if line and 0<=U<=1 and abs(c)>.065 and abs(s)<.20:\n                        ratio=(-(1280*U-640+o)/co-s*.865*b/co)/c; h=ratio*F\n                        se=math.hypot(abs(ratio)*sf,(.7+ep*t+max(1,pick_px)*h/co)/abs(c))\n                        if ratio<=0 or ratio>1.04: h=0\n                    else: h=0\n                if h>137: checks.append((h,se))\n    if checks:\n        checks=sorted(checks,key=lambda item:item[1]); h,e=checks[0]\n        if len(checks)>1:\n            h2,e2=checks[1]\n            if abs(h2-h)<=2.5*math.hypot(e,e2):\n                h+=(h2-h)*e*e/(e*e+e2*e2); e=max(.03*h,e*e2/math.hypot(e,e2))\n        if H==0: H,sig=h,e\n        elif abs(h-H)<=2.5*math.hypot(sig,e):\n            inc=(h-H)*sig*sig/(sig*sig+e*e)\n            if confirmed: inc=max(-2.5,min(2.5,inc))\n            H+=inc; sig=max(.025*H,sig*e/math.hypot(sig,e))\n        elif not confirmed and e<sig: H,sig=h,e\n    if H<=0 and backup_down_mm>0: H=137+backup_down_mm; sig=max(4,bank_unc_mm)\n    R=H-137\n    if stage: R=min(300,fall_cap_mm,H-.20*(1840-95)/2,R-2*sig-5)\n    if R<=0: return zero\n    da=0; db=0\n    if trim_cap_mm>0:\n        if not line or abs(s)>.20 or min(H/C,H/K)<=.10 or max(H/C,H/K)>=1.30: return zero\n        db=db_mm; da=(ga+c*H+s*(56+db))/G\n        if stage and abs(da)<=(abs(c)*sig+1)/G: da=0\n        if math.hypot(da,db)>trim_cap_mm: return zero\n    lift=max(0,clearance_z-tcp[2]) if da!=0 or db!=0 else 0; out=[]\n    for x,y,h in [(0,0,lift),(.001*(ax*da-ay*db),.001*(ay*da+ax*db),0),(0,0,-lift-.001*R)]:\n        m=math.ceil(math.sqrt(x*x+y*y+h*h)/.30)\n        if len(out)+m>6: return zero\n        for i in range(m): out.append({'translation_m':[x/m,y/m,h/m],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "left_u",
+          "value": 0.57
+        },
+        {
+          "name": "right_u",
+          "value": 0.653
+        },
+        {
+          "name": "span_v",
+          "value": 0.15
+        },
+        {
+          "name": "old_left_u",
+          "value": 0.55
+        },
+        {
+          "name": "old_right_u",
+          "value": 0.614
+        },
+        {
+          "name": "old_span_v",
+          "value": 0.15
+        },
+        {
+          "name": "u1",
+          "value": 0.652
+        },
+        {
+          "name": "v1",
+          "value": 0.02
+        },
+        {
+          "name": "u2",
+          "value": 0.644
+        },
+        {
+          "name": "v2",
+          "value": 0.23
+        },
+        {
+          "name": "old_u1",
+          "value": 0.614
+        },
+        {
+          "name": "old_v1",
+          "value": 0.02
+        },
+        {
+          "name": "old_u2",
+          "value": 0.609
+        },
+        {
+          "name": "old_v2",
+          "value": 0.23
+        },
+        {
+          "name": "dx",
+          "value": 0
+        },
+        {
+          "name": "dy",
+          "value": 0
+        },
+        {
+          "name": "dz",
+          "value": -0.06
+        },
+        {
+          "name": "pick_px",
+          "value": 1.5
+        },
+        {
+          "name": "width_px",
+          "value": 2
+        },
+        {
+          "name": "bank_unc_mm",
+          "value": 6
+        },
+        {
+          "name": "backup_down_mm",
+          "value": -1
+        },
+        {
+          "name": "opening_raw",
+          "value": 166
+        },
+        {
+          "name": "db_mm",
+          "value": 0
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "stage",
+          "value": 0
+        },
+        {
+          "name": "fall_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "route_ok",
+          "value": 1
+        },
+        {
+          "name": "mark_kind",
+          "value": 0
+        },
+        {
+          "name": "mark_u",
+          "value": -1
+        },
+        {
+          "name": "mark_v",
+          "value": -1
+        },
+        {
+          "name": "old_mark_u",
+          "value": -1
+        },
+        {
+          "name": "old_mark_v",
+          "value": -1
+        },
+        {
+          "name": "mark_px",
+          "value": 2
+        },
+        {
+          "name": "axis_u",
+          "value": -1
+        }
+      ],
+      "params": [
+        {
+          "name": "left_u",
+          "description": "Left homologous empty comb centre on matching two-pitch ruler, full WRIST u. Omit ruler with three \u22121s."
+        },
+        {
+          "name": "right_u",
+          "description": "Other homologous centre at the identical native row."
+        },
+        {
+          "name": "span_v",
+          "description": "Actual row fraction of the two centres."
+        },
+        {
+          "name": "old_left_u",
+          "description": "Earlier left centre on the same ruler or \u22121."
+        },
+        {
+          "name": "old_right_u",
+          "description": "Earlier right centre or \u22121."
+        },
+        {
+          "name": "old_span_v",
+          "description": "Actual earlier row fraction or \u22121."
+        },
+        {
+          "name": "u1",
+          "description": "First current PCB-top centre, full WRIST u; all four current picks \u22121 if lost."
+        },
+        {
+          "name": "v1",
+          "description": "Its current row fraction."
+        },
+        {
+          "name": "u2",
+          "description": "Second centre on the same straight top."
+        },
+        {
+          "name": "v2",
+          "description": "Its actual row, at least 80 native rows from first."
+        },
+        {
+          "name": "old_u1",
+          "description": "First earlier centre on selected top at unchanged orientation; four \u22121s if unavailable."
+        },
+        {
+          "name": "old_v1",
+          "description": "Its actual old row."
+        },
+        {
+          "name": "old_u2",
+          "description": "Second earlier centre on the same stripe."
+        },
+        {
+          "name": "old_v2",
+          "description": "Its actual old row, at least 80 native rows from old_v1."
+        },
+        {
+          "name": "dx",
+          "description": "Measured total base X translation in metres between the readings."
+        },
+        {
+          "name": "dy",
+          "description": "Measured total base Y in metres, including trim."
+        },
+        {
+          "name": "dz",
+          "description": "Measured signed base Z in metres; zero travel for a single view."
+        },
+        {
+          "name": "pick_px",
+          "description": "Native column uncertainty per stripe pick in the poorer frame."
+        },
+        {
+          "name": "width_px",
+          "description": "Native width uncertainty including both groove centres."
+        },
+        {
+          "name": "bank_unc_mm",
+          "description": "Common ruler uncertainty in mm beyond pick error. For backup-only staging include backup uncertainty."
+        },
+        {
+          "name": "backup_down_mm",
+          "description": "Independently supported complete CURRENT net approach on the PCB, or \u22121. Fallback only."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured fixed opening; 166 has registered PCB line motion."
+        },
+        {
+          "name": "db_mm",
+          "description": "Independently resolved signed longitudinal trim along b, mm. Zero to hold b; still allows jaw centring."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "Zero holds a verified vertical lane. Positive authorizes the computed level trim up to this norm in mm, including a small final trim; check both paths over the uncertainty."
+        },
+        {
+          "name": "stage",
+          "description": "1 for a readable stage with conservative trim; 0 for full centring and descent."
+        },
+        {
+          "name": "fall_cap_mm",
+          "description": "Maximum lane-clear, readable net fall in stage mode after any trim, not a desired fall. Zero at finish."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified lateral travel height in base metres with margin. Unused without trim."
+        },
+        {
+          "name": "route_ok",
+          "description": "1 only with measured arrival, feature identities, full bounds, retraction and sweep if needed, and both physical pad lanes verified."
+        },
+        {
+          "name": "mark_kind",
+          "description": "0 omit point; 1 sharp top-plane material point; 2 flush on selected upright PCB face; 3 tracked channel-plane mark with separately observed occupied axis at its row."
+        },
+        {
+          "name": "mark_u",
+          "description": "Current material point full WRIST u, or \u22121."
+        },
+        {
+          "name": "mark_v",
+          "description": "Its row fraction, or \u22121."
+        },
+        {
+          "name": "old_mark_u",
+          "description": "Identical point before the supplied measured travel, or \u22121."
+        },
+        {
+          "name": "old_mark_v",
+          "description": "Its old row fraction, or \u22121."
+        },
+        {
+          "name": "mark_px",
+          "description": "Native point-pick uncertainty including axis location if using a channel datum."
+        },
+        {
+          "name": "axis_u",
+          "description": "Kind 3 only: occupied channel centre at mark_v on the mark's plane. Otherwise \u22121."
+        }
+      ]
+    },
+    {
+      "name": "plug_readable_stage",
+      "description": "Centre at clearance on a raw-144 two-mouth plug and descend vertically for a readable pair. Use the paired-mouth pad coordinates and forecast both corrected rim tracks over the plane interval. Target image span, not fall length.",
+      "code": "def plug_readable_stage(tcp,u1,v1,u2,v2,opening_raw,plane_mm,plane_unc_mm,span_mm,left_u,right_u,top_v,bottom_v,fall_cap_mm,trim_cap_mm,clearance_z,lane_ok,upper_left_u=-1,upper_right_u=-1,upper_bottom_v=-1):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if opening_raw!=144 or lane_ok!=1 or fall_cap_mm<=0 or trim_cap_mm<0 or plane_unc_mm<=0 or plane_mm<0: return zero\n    if min(u1,v1,u2,v2)<0 or max(u1,v1,u2,v2)>1 or 1280*(u2-u1)<6: return zero\n    if not (0<=left_u<right_u<=1 and 0<=top_v<bottom_v<=1): return zero\n    windows=[(1280*left_u,1280*right_u,720*top_v,720*bottom_v)]\n    if (upper_left_u,upper_right_u,upper_bottom_v)!=(-1,-1,-1):\n        if not (0<=upper_left_u<upper_right_u<=1 and top_v<upper_bottom_v<=1): return zero\n        windows.append((1280*upper_left_u,1280*upper_right_u,720*top_v,720*upper_bottom_v))\n    pts=[]\n    for u,v in [(u1,v1),(u2,v2)]:\n        A=1280*u-640; B=720*v+145; C=(1985-B)/2\n        pts.append((A,B,C))\n    p,q=pts; E=math.hypot(q[0]/q[2]-p[0]/p[2],.865*(q[1]/q[2]-p[1]/p[2]))\n    if E<=0: return zero\n    if plane_mm>0:\n        H=plane_mm; unc=plane_unc_mm\n    else:\n        if span_mm<=0: return zero\n        H=span_mm/E; unc=max(plane_unc_mm,.10*H,1.5*H/(1280*(u2-u1)))\n    lo=H-unc; hi=H+unc\n    if lo<=137 or hi>1000: return zero\n    ma=34.3-.5*H*sum((A-8)/C for A,B,C in pts)\n    mb=.5*H*(.865/1.055)*sum((B+8)/C for A,B,C in pts)-50.9\n    if trim_cap_mm==0: ma,mb=0,0\n    elif math.hypot(ma,mb)>trim_cap_mm: return zero\n    axis=tool_axes(tcp)['x']; n=math.hypot(axis[0],axis[1])\n    if n<.01: return zero\n    ax,ay=axis[0]/n,axis[1]/n\n    def covered(x,y,X,Y):\n        intervals=[]\n        for l,r,t,b in windows:\n            start=0; end=1\n            for origin,delta,low,high in [(x,X-x,l,r),(y,Y-y,t,b)]:\n                if abs(delta)<1e-10:\n                    if not low<=origin<=high: end=-1\n                else:\n                    a=(low-origin)/delta; c=(high-origin)/delta\n                    start=max(start,min(a,c)); end=min(end,max(a,c))\n            if start<=end: intervals.append((start,end))\n        stop=0\n        for a,c in sorted(intervals):\n            if a>stop: break\n            stop=max(stop,c)\n        return stop>=1\n    cap=int(min(300,fall_cap_mm,lo-137-12)); d=0; best=1e9\n    for s in range(1,cap+1):\n        dt=(-2*s-mb/.865)/1985; cols=[]\n        for A,B,C in pts:\n            xy=[]\n            for h in (lo,hi,H):\n                t=h/C; z=t+dt\n                if not (.10<t<1.30 and .10<z<1.30): break\n                xy.append((648+((A-8)*t+ma)/z,((B+8)*t-1.055*mb/.865)/z-153))\n            if len(xy)!=3: break\n            if not covered(xy[0][0],xy[0][1],xy[1][0],xy[1][1]): break\n            cols.append(xy[2][0])\n        if len(cols)==2 and cols[1]>cols[0]:\n            score=abs(cols[1]-cols[0]-24)\n            if score<best: best=score; d=s\n    if d==0: return zero\n    x=.001*(ax*ma-ay*mb); y=.001*(ay*ma+ax*mb)\n    lift=max(0,clearance_z-tcp[2]) if ma!=0 or mb!=0 else 0\n    out=[]\n    for X,Y,Z in [(0,0,lift),(x,y,0),(0,0,-lift-.001*d)]:\n        m=math.ceil(math.sqrt(X*X+Y*Y+Z*Z)/.30)\n        if len(out)+m>6: return zero\n        for j in range(m): out.append({'translation_m':[X/m,Y/m,Z/m],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "u1",
+          "value": 0.602
+        },
+        {
+          "name": "v1",
+          "value": 0.15
+        },
+        {
+          "name": "u2",
+          "value": 0.6165
+        },
+        {
+          "name": "v2",
+          "value": 0.15
+        },
+        {
+          "name": "opening_raw",
+          "value": 144
+        },
+        {
+          "name": "plane_mm",
+          "value": 220
+        },
+        {
+          "name": "plane_unc_mm",
+          "value": 9
+        },
+        {
+          "name": "span_mm",
+          "value": 4.5
+        },
+        {
+          "name": "left_u",
+          "value": 0.605
+        },
+        {
+          "name": "right_u",
+          "value": 0.704
+        },
+        {
+          "name": "top_v",
+          "value": 0.01
+        },
+        {
+          "name": "bottom_v",
+          "value": 0.42
+        },
+        {
+          "name": "fall_cap_mm",
+          "value": 65
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 10
+        },
+        {
+          "name": "clearance_z",
+          "value": 0.24
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        },
+        {
+          "name": "upper_left_u",
+          "value": 0.48
+        },
+        {
+          "name": "upper_right_u",
+          "value": 0.76
+        },
+        {
+          "name": "upper_bottom_v",
+          "value": 0.21
+        }
+      ],
+      "params": [
+        {
+          "name": "u1",
+          "description": "Left outer upper aperture intersection, full WRIST u."
+        },
+        {
+          "name": "v1",
+          "description": "Its full WRIST v."
+        },
+        {
+          "name": "u2",
+          "description": "Right outer upper aperture intersection, full WRIST u."
+        },
+        {
+          "name": "v2",
+          "description": "Its actual full WRIST v."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured opening; pair registration is for 144."
+        },
+        {
+          "name": "plane_mm",
+          "description": "Independent current housing plane H=C*t in mm, not down to go; 0 for a span-based stage."
+        },
+        {
+          "name": "plane_unc_mm",
+          "description": "Positive uncertainty radius on H including transfer and matching uncertainty; span mode also allows for pick error."
+        },
+        {
+          "name": "span_mm",
+          "description": "Effective upper rim separation for the ordinary rectified span, about 4.5 mm on the matching moulding. Unused with independent H."
+        },
+        {
+          "name": "left_u",
+          "description": "Left bound of the verified deeper readable window, with margin, full WRIST."
+        },
+        {
+          "name": "right_u",
+          "description": "Right bound of that window."
+        },
+        {
+          "name": "top_v",
+          "description": "Upper row bound shared by both windows."
+        },
+        {
+          "name": "bottom_v",
+          "description": "Last readable row in the deeper window."
+        },
+        {
+          "name": "fall_cap_mm",
+          "description": "Maximum net stage fall supported by this trial's lanes and bounds, not the estimated range."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "0 for verified vertical-only staging, otherwise maximum authorized centring trim norm in mm."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified lateral travel height including margin in base metres; unused for vertical only."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only for verified bounds, both physical pad lanes over scale uncertainty and any lift and sweep."
+        },
+        {
+          "name": "upper_left_u",
+          "description": "Left edge of separately verified readable strip above the crowns. Use \u22121 for all three upper-strip parameters if omitted."
+        },
+        {
+          "name": "upper_right_u",
+          "description": "Right edge of that strip."
+        },
+        {
+          "name": "upper_bottom_v",
+          "description": "Last clear full WRIST row throughout the upper strip including silhouette margin."
+        }
+      ]
+    },
+    {
+      "name": "flange_span_stage",
+      "description": "Preterminal clearance trim and vertical stage using the current lip plane or the perspective-corrected separation of its two ends. Leave range margin at the near bound and obey a separately checked visibility and lane cap.",
+      "code": "def flange_span_stage(tcp,u1,v1,u2,v2,opening_raw,profile,plane_mm,span_mm,plane_unc_mm,fall_cap_mm,trim_cap_mm,clearance_z,lane_ok):\n    zero=[{'translation_m':[0,0,0],'rotation_rotvec_rad':[0,0,0]}]\n    if lane_ok!=1 or min(u1,v1,u2,v2)<0 or max(u1,v1,u2,v2)>1 or profile not in (0,1,2) or plane_mm<0 or plane_unc_mm<=0 or fall_cap_mm<=0 or trim_cap_mm<0: return zero\n    w=1280*(u2-u1)\n    if abs(w)<20 or abs(720*(v2-v1)/w)>.6: return zero\n    ga,gb,gh=38,65,133\n    if opening_raw==76:\n        if profile==1: ga=35.4\n        if profile==2: ga,gb,gh=34,64,138\n        if profile==0: ga,gb,gh=36,64.5,135.5\n    B=[720*v1+145,720*v2+145]; C=[(1985-b)*.5 for b in B]\n    r=[(1280*u-640)/c for u,c in zip([u1,u2],C)]; q=[.865*b/c for b,c in zip(B,C)]\n    E=math.hypot(r[1]-r[0],q[1]-q[0]); H=plane_mm; unc=plane_unc_mm\n    if H==0:\n        if span_mm<=0 or E<=0: return zero\n        H=span_mm/E; unc=max(unc,.05*H,2*H/abs(w))\n    lo=H-unc; hi=H+unc\n    if lo<=gh or lo/max(C)<=.10 or hi/min(C)>=1.30: return zero\n    d=min(fall_cap_mm,.80*(lo-gh)); da=0; db=0\n    if trim_cap_mm>0:\n        da=ga-.5*H*sum(r); db=.5*H*sum(q)-gb\n        if math.hypot(da,db)>trim_cap_mm: return zero\n    a=tool_axes(tcp)['x']; n=math.hypot(a[0],a[1])\n    if n<.01: return zero\n    ax,ay=a[0]/n,a[1]/n; lift=max(0,clearance_z-tcp[2]) if da!=0 or db!=0 else 0\n    out=[]\n    for x,y,z in [(0,0,lift),(.001*(ax*da-ay*db),.001*(ay*da+ax*db),0),(0,0,-lift-.001*d)]:\n        k=math.ceil(math.sqrt(x*x+y*y+z*z)/.30)\n        if len(out)+k>6: return zero\n        for i in range(k): out.append({'translation_m':[x/k,y/k,z/k],'rotation_rotvec_rad':[0,0,0]})\n    return out if out else zero",
+      "example_args": [
+        {
+          "name": "u1",
+          "value": 0.602
+        },
+        {
+          "name": "v1",
+          "value": 0.271
+        },
+        {
+          "name": "u2",
+          "value": 0.669
+        },
+        {
+          "name": "v2",
+          "value": 0.265
+        },
+        {
+          "name": "opening_raw",
+          "value": 76
+        },
+        {
+          "name": "profile",
+          "value": 1
+        },
+        {
+          "name": "plane_mm",
+          "value": 0
+        },
+        {
+          "name": "span_mm",
+          "value": 19.7
+        },
+        {
+          "name": "plane_unc_mm",
+          "value": 12
+        },
+        {
+          "name": "fall_cap_mm",
+          "value": 35
+        },
+        {
+          "name": "trim_cap_mm",
+          "value": 0
+        },
+        {
+          "name": "clearance_z",
+          "value": 0
+        },
+        {
+          "name": "lane_ok",
+          "value": 1
+        }
+      ],
+      "params": [
+        {
+          "name": "u1",
+          "description": "First physical end of the straight lower lip, full WRIST u."
+        },
+        {
+          "name": "v1",
+          "description": "Its measured row fraction."
+        },
+        {
+          "name": "u2",
+          "description": "Opposite physical end, excluding the adjoining bend, full WRIST u."
+        },
+        {
+          "name": "v2",
+          "description": "Its measured row fraction."
+        },
+        {
+          "name": "opening_raw",
+          "description": "Measured gripper opening."
+        },
+        {
+          "name": "profile",
+          "description": "1 rounded outer bead, 2 flat punched lug with thin fold, 0 unresolved."
+        },
+        {
+          "name": "plane_mm",
+          "description": "Independently supported CURRENT lip plane C*t in mm; 0 to estimate from span."
+        },
+        {
+          "name": "span_mm",
+          "description": "Supported metric separation of these end picks. About 19.7 mm provisionally for the matching bead; unused with a measured plane."
+        },
+        {
+          "name": "plane_unc_mm",
+          "description": "Positive uncertainty radius in H, including profile and both picks. Span mode allows at least 5% and a two-column span error."
+        },
+        {
+          "name": "fall_cap_mm",
+          "description": "Maximum net fall verified from bounds, both vertical lanes and forecast readability of BOTH ends after the selected trim over the plane interval, mm."
+        },
+        {
+          "name": "trim_cap_mm",
+          "description": "0 holds a verified lane. Positive only for a supported midpoint correction, retraction, clearance sweep and revised lanes up to this norm in mm."
+        },
+        {
+          "name": "clearance_z",
+          "description": "Verified level travel height with margin, base metres; unused when holding XY."
+        },
+        {
+          "name": "lane_ok",
+          "description": "1 only for verified route, supported scale, measured arrival, adequate normal motion and a readable endpoint at unchanged yaw."
+        }
+      ]
+    }
+  ]
+}
